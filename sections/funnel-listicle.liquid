@@ -1,0 +1,202 @@
+{{ 'section-funnel-listicle.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign offer = section.settings.product
+  assign reasons = section.blocks | where: 'type', 'reason'
+  assign total = reasons.size
+  assign counting_down = false
+  if section.settings.order == 'down'
+    assign counting_down = true
+  endif
+-%}
+
+{%- style -%}
+  #Listicle-{{ section.id }} {
+    --list-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --list-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Listicle-{{ section.id }} {
+      --list-pad-top: {{ section.settings.padding_top }}px;
+      --list-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div id="Listicle-{{ section.id }}" class="listicle color-{{ section.settings.color_scheme }} gradient">
+  <div class="listicle__page">
+    <header class="listicle__header">
+      {%- if section.settings.label != blank -%}
+        <p class="listicle__label">{{ section.settings.label | escape }}</p>
+      {%- endif -%}
+      <h1 class="listicle__title">{{ section.settings.headline | escape }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <div class="listicle__intro rte">{{ section.settings.intro }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- if total > 0 -%}
+      <ol class="listicle__list"{% if counting_down %} reversed{% endif %}>
+        {%- for block in reasons -%}
+          {%- if counting_down -%}
+            {%- assign number = forloop.rindex -%}
+          {%- else -%}
+            {%- assign number = forloop.index -%}
+          {%- endif -%}
+          <li class="listicle__item" {{ block.shopify_attributes }}>
+            <span class="listicle__number" aria-hidden="true">{{ number }}</span>
+            <div class="listicle__content">
+              <h2 class="listicle__reason">{{ block.settings.title | escape }}</h2>
+              {%- if block.settings.image != blank -%}
+                <div class="listicle__media">
+                  {{
+                    block.settings.image
+                    | image_url: width: 900
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '390, 750, 900',
+                      sizes: '(min-width: 750px) 560px, 90vw',
+                      alt: block.settings.image.alt
+                  }}
+                </div>
+              {%- endif -%}
+              <div class="listicle__text rte">{{ block.settings.text }}</div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ol>
+    {%- elsif request.design_mode -%}
+      <p class="listicle__hint">{{ 'sections.funnel_listicle.empty_hint' | t }}</p>
+    {%- endif -%}
+
+    {%- if offer != blank -%}
+      <footer class="listicle__closing">
+        <a href="{{ offer.url }}" class="button" data-listicle-cta>{{ section.settings.button_label | default: offer.title | escape }}</a>
+      </footer>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Listicle",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Disclosure label",
+      "default": "Advertisement",
+      "info": "Printed above the headline. A page that sells a product should say it is an advertisement."
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "5 reasons riders switch to a board that fits"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>One short paragraph that says what the list is about.</p>"
+    },
+    {
+      "type": "select",
+      "id": "order",
+      "label": "Numbering",
+      "options": [
+        { "value": "up", "label": "Count up (1, 2, 3)" },
+        { "value": "down", "label": "Count down (3, 2, 1)" }
+      ],
+      "default": "up"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product the closing button links to"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Closing button label",
+      "info": "Leave empty to use the product's title."
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "background-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "reason",
+      "name": "Reason",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Reason",
+          "default": "It fits how you actually ride"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Say what this means for the reader, in a sentence or two.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Listicle",
+      "blocks": [
+        { "type": "reason" },
+        { "type": "reason" },
+        { "type": "reason" }
+      ]
+    }
+  ]
+}
+{% endschema %}

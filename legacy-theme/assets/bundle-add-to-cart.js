@@ -18,6 +18,11 @@
   over a newer cart.
 
   With no JavaScript, or with items it cannot read, the form posts to /cart/add as the theme's own form does.
+
+  Two additions for the funnel sections (quiz result, upsell, advertorial bar), which reuse this element:
+  - a successful add dispatches a bubbling "cart:added" CustomEvent from the element ({ detail: { items } }), so a page
+    can count an add as a conversion (the A/B test element listens for it) without knowing which section added;
+  - an element with the data-once attribute keeps its button disabled after a successful add, so an upsell is taken once.
 */
 if (!customElements.get('bundle-add-to-cart')) {
   // Where each section's HTML goes. LEGACY THEME COPY of assets/bundle-add-to-cart.js: the only change against the Dawn
@@ -32,6 +37,7 @@ if (!customElements.get('bundle-add-to-cart')) {
     constructor() {
       super();
       this.busy = false;
+      this.done = false;
       this.refreshing = null;
       this.onSubmit = (event) => {
         // Items it cannot read: leave the event alone and let the form post the normal way.
@@ -87,6 +93,8 @@ if (!customElements.get('bundle-add-to-cart')) {
         const body = await response.json().catch(() => null);
         if (response.ok) {
           outcome = 'added';
+          if (this.hasAttribute('data-once')) this.done = true;
+          this.dispatchEvent(new CustomEvent('cart:added', { bubbles: true, detail: { items: this.items } }));
         } else {
           this.showMessage((body && (body.description || body.message)) || this.dataset.errorText, 'error');
           if (response.status === 422) outcome = 'refused';
@@ -157,7 +165,7 @@ if (!customElements.get('bundle-add-to-cart')) {
 
     setBusy(on) {
       if (!this.button) return;
-      this.button.disabled = on;
+      this.button.disabled = on || this.done;
       if (on) this.button.setAttribute('aria-busy', 'true');
       else this.button.removeAttribute('aria-busy');
     }

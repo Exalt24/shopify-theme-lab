@@ -1,7 +1,7 @@
 {
   "name": "shopify-theme-lab",
   "version": "1.0.0",
-  "description": "Liquid work on a Shopify development store: Liquid additions to a Dawn-based theme, a Claude-generated sale page converted to native sections, and a measured performance diagnosis.",
+  "description": "Liquid work on a Shopify development store: Liquid additions to a Dawn-based theme, a Claude-generated sale page converted to native sections, funnel page sections (advertorial, listicle, quiz, upsell) with an A/B test harness, and a measured performance diagnosis.",
   "scripts": {
     "test": "node tests/countdown.test.cjs",
     "test:mutants": "node tests/countdown_mutants.cjs",
@@ -12,6 +12,13 @@
     "test:cart-mutants": "node tests/bundle_cart_mutants.cjs",
     "test:legacy": "node tests/legacy_bundle_cart.test.cjs",
     "test:legacy-mutants": "node tests/legacy_mutants.cjs",
+    "test:funnel": "node tests/funnel.test.cjs",
+    "test:funnel-mutants": "node tests/funnel_mutants.cjs",
+    "test:ab": "node tests/ab_harness.test.cjs",
+    "test:ab-mutants": "node tests/ab_mutants.cjs",
+    "test:ab-analysis": "node tests/ab_analysis.test.cjs",
+    "test:ab-analysis-mutants": "node tests/ab_analysis_mutants.cjs",
+    "check:theme": "node scripts/theme_check_root.cjs",
     "preview": "node tests/render/build_preview.cjs && node tests/render/shoot.cjs",
     "css": "sass styles/spec-table.scss assets/spec-table.css --style=compressed --no-source-map",
     "css:watch": "sass --watch styles/spec-table.scss assets/spec-table.css --no-source-map",

@@ -1,0 +1,233 @@
+/*
+  funnel-quiz: one question at a time. Colours come from the colour scheme; the option rows are real radio inputs, so the
+  keyboard and screen reader behaviour is the browser's own. The focus ring is kept.
+*/
+
+.quiz {
+  padding: var(--quiz-pad-top, 2.7rem) 0 var(--quiz-pad-bottom, 2.7rem);
+  color: rgb(var(--color-foreground));
+  background: var(--gradient-background);
+}
+
+.quiz__page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.6rem;
+}
+
+.quiz__heading {
+  margin: 0 0 0.8rem;
+  font-size: 3rem;
+  line-height: 1.15;
+}
+
+@media screen and (min-width: 750px) {
+  .quiz__heading {
+    font-size: 3.8rem;
+  }
+}
+
+.quiz__intro {
+  margin: 0 0 2.4rem;
+  opacity: 0.8;
+}
+
+.quiz__box {
+  display: block;
+}
+
+.quiz__progress {
+  margin: 0 0 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.quiz__track {
+  height: 0.6rem;
+  margin-bottom: 2.4rem;
+  overflow: hidden;
+  border-radius: 0.3rem;
+  background: rgba(var(--color-foreground), 0.12);
+}
+
+.quiz__bar {
+  display: block;
+  width: var(--quiz-progress, 0%);
+  height: 100%;
+  background: rgb(var(--color-foreground));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz__bar {
+    transition: width 0.2s ease;
+  }
+}
+
+.quiz__form {
+  margin: 0;
+}
+
+.quiz__step {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quiz__step[hidden] {
+  display: none;
+}
+
+.quiz__question {
+  float: none;
+  width: 100%;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  font-family: var(--font-heading-family);
+  font-size: 2.4rem;
+  line-height: 1.25;
+}
+
+.quiz__question:focus {
+  outline: none;
+}
+
+.quiz__question:focus-visible {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.4rem;
+}
+
+.quiz__option {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+  padding: 1.4rem 1.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.3);
+  border-radius: 1.2rem;
+  cursor: pointer;
+}
+
+.quiz__option:hover {
+  border-color: rgb(var(--color-foreground));
+}
+
+.quiz__option:has(input:checked) {
+  border-color: rgb(var(--color-foreground));
+  box-shadow: inset 0 0 0 0.1rem rgb(var(--color-foreground));
+}
+
+.quiz__option:has(input:focus-visible) {
+  outline: 0.2rem solid rgb(var(--color-foreground));
+  outline-offset: 0.2rem;
+}
+
+.quiz__option input {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  accent-color: rgb(var(--color-foreground));
+}
+
+.quiz__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+.quiz__actions [hidden] {
+  display: none;
+}
+
+.quiz__actions .button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quiz__result[hidden] {
+  display: none;
+}
+
+.quiz__result:focus {
+  outline: none;
+}
+
+.quiz__result-heading {
+  margin: 0 0 1.6rem;
+  font-size: 2.4rem;
+}
+
+.quiz__card {
+  display: grid;
+  gap: 1.6rem;
+  margin-bottom: 1.6rem;
+  padding: 1.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  border-radius: 1.6rem;
+}
+
+@media screen and (min-width: 750px) {
+  .quiz__card {
+    grid-template-columns: 20rem 1fr;
+    align-items: center;
+  }
+}
+
+.quiz__media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(var(--color-foreground), 0.06);
+}
+
+.quiz__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.quiz__product {
+  margin: 0 0 0.4rem;
+  font-size: 2.2rem;
+}
+
+.quiz__product a {
+  color: inherit;
+}
+
+.quiz__price {
+  margin: 0 0 0.4rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.quiz__why {
+  margin: 0 0 1.6rem;
+  font-size: 1.4rem;
+  opacity: 0.8;
+}
+
+.quiz__none {
+  margin: 0 0 1.6rem;
+}
+
+.quiz__restart {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.quiz__nojs,
+.quiz__hint {
+  padding: 2rem 0;
+}
+
+.quiz__hint {
+  text-align: center;
+  opacity: 0.75;
+}

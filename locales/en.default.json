@@ -287,6 +287,40 @@
       "refresh_error": "Added to your cart, but the cart could not be refreshed here. Reload the page to see it.",
       "empty_hint": "Add products to the bundle_items metafield on this product to list what the bundle contains."
     },
+    "funnel": {
+      "added": "Added to your cart.",
+      "add_error": "That could not be added. Please try again.",
+      "refresh_error": "Added to your cart, but the cart could not be refreshed here. Reload the page to see it."
+    },
+    "funnel_advertorial": {
+      "bar_label": "Product",
+      "sold_out": "Sold out"
+    },
+    "funnel_listicle": {
+      "empty_hint": "Add reasons to this section to build the list."
+    },
+    "funnel_quiz": {
+      "progress": "Question {{ current }} of {{ total }}",
+      "match": "Matches {{ matched }} of your {{ total }} answers",
+      "next": "Next",
+      "finish": "See my match",
+      "back": "Back",
+      "restart": "Start over",
+      "no_match": "Nothing in the collection fits those answers.",
+      "browse": "Browse the collection",
+      "add_to_cart": "Add to cart",
+      "no_js": "This quiz needs JavaScript.",
+      "empty_hint": "Pick a collection whose products have the quiz_tags metafield, and add at least one question."
+    },
+    "funnel_upsell": {
+      "sold_out": "Sold out",
+      "was": "Regular price",
+      "empty_hint": "Pick a product to offer, or give this product an upsell_offer metafield."
+    },
+    "ab_cta_split": {
+      "control": "Variant A (control)",
+      "variant": "Variant B"
+    },
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",

@@ -1,0 +1,60 @@
+/*
+  ab-cta-split: both variants are in the page and hidden until <ab-test> has chosen one (assets/ab-test.js), so the
+  control never shows to a visitor who is in B. If the script never defines the element, or JavaScript is off, the
+  control is shown (the noscript rule in the section covers the second case).
+*/
+
+.ab-cta {
+  padding: var(--ab-pad-top, 2.7rem) 0 var(--ab-pad-bottom, 2.7rem);
+}
+
+.ab-cta__test {
+  display: block;
+  padding: 2.4rem 1.6rem;
+  border-radius: 2rem;
+  color: rgb(var(--color-foreground));
+  background: var(--gradient-background);
+  text-align: center;
+}
+
+@media screen and (min-width: 750px) {
+  .ab-cta__test {
+    padding: 3.2rem;
+  }
+}
+
+.ab-cta [data-ab-variant] {
+  display: none;
+}
+
+.ab-cta ab-test[data-variant='a'] [data-ab-variant='a'],
+.ab-cta ab-test[data-variant='b'] [data-ab-variant='b'],
+.ab-cta ab-test:not(:defined) [data-ab-variant='a'],
+.ab-cta ab-test[data-preview] [data-ab-variant] {
+  display: block;
+}
+
+.ab-cta ab-test[data-preview] [data-ab-variant] + [data-ab-variant] {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 0.1rem dashed rgba(var(--color-foreground), 0.3);
+}
+
+.ab-cta__tag {
+  margin: 0 0 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.ab-cta__heading {
+  margin: 0 0 0.8rem;
+  font-size: 2.6rem;
+}
+
+.ab-cta__text {
+  margin: 0 0 2rem;
+  opacity: 0.85;
+}

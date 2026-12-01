@@ -1,0 +1,233 @@
+{{ 'section-funnel-quiz.css' | asset_url | stylesheet_tag }}
+{{ 'section-funnel-shared.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign pool = section.settings.collection.products
+  assign questions = section.blocks | where: 'type', 'question'
+  assign total = questions.size
+  assign ready = false
+  if total > 0 and pool.size > 0
+    assign ready = true
+  endif
+  assign progress_text = 'sections.funnel_quiz.progress' | t: current: '{current}', total: '{total}'
+  assign match_text = 'sections.funnel_quiz.match' | t: matched: '{matched}', total: '{total}'
+-%}
+
+{%- capture products_json -%}
+  [
+  {%- for product in pool -%}
+    {%- assign variant = product.selected_or_first_available_variant -%}
+    {%- assign image = product.featured_media.preview_image | image_url: width: 480 -%}
+    {%- assign tags = product.metafields.custom.quiz_tags.value -%}
+    {%- if tags == blank -%}
+      {%- assign tags_json = '[]' -%}
+    {%- else -%}
+      {%- assign tags_json = tags | json -%}
+    {%- endif -%}
+    {
+      "id": {{ variant.id | json }},
+      "handle": {{ product.handle | json }},
+      "title": {{ product.title | json }},
+      "url": {{ product.url | json }},
+      "price": {{ variant.price | money | json }},
+      "image": {{ image | json }},
+      "available": {{ product.available | json }},
+      "tags": {{ tags_json }}
+    }{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ]
+{%- endcapture -%}
+
+{%- style -%}
+  #Quiz-{{ section.id }} {
+    --quiz-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --quiz-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Quiz-{{ section.id }} {
+      --quiz-pad-top: {{ section.settings.padding_top }}px;
+      --quiz-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- if ready -%}
+  <div id="Quiz-{{ section.id }}" class="quiz color-{{ section.settings.color_scheme }} gradient">
+    <div class="quiz__page">
+      <h1 class="quiz__heading">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <p class="quiz__intro">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+
+      <noscript>
+        <p class="quiz__nojs">
+          {{ 'sections.funnel_quiz.no_js' | t }}
+          <a href="{{ section.settings.collection.url }}">{{ 'sections.funnel_quiz.browse' | t }}</a>
+        </p>
+        <style>#Quiz-{{ section.id }} funnel-quiz { display: none; }</style>
+      </noscript>
+
+      <funnel-quiz
+        class="quiz__box"
+        data-products="{{ products_json | strip | escape }}"
+        data-next-label="{{ 'sections.funnel_quiz.next' | t | escape }}"
+        data-finish-label="{{ 'sections.funnel_quiz.finish' | t | escape }}"
+        data-progress-text="{{ progress_text | escape }}"
+        data-match-text="{{ match_text | escape }}"
+        data-no-match-text="{{ 'sections.funnel_quiz.no_match' | t | escape }}"
+        data-restart-label="{{ 'sections.funnel_quiz.restart' | t | escape }}"
+        data-collection-url="{{ section.settings.collection.url }}"
+        data-collection-label="{{ 'sections.funnel_quiz.browse' | t | escape }}"
+        data-add-label="{{ 'sections.funnel_quiz.add_to_cart' | t | escape }}"
+        data-add-url="{{ routes.cart_add_url }}.js"
+        data-add-form-url="{{ routes.cart_add_url }}"
+        data-sections-url="{{ routes.cart_url }}"
+        data-sections="cart-icon-bubble,cart-drawer"
+        data-added-text="{{ 'sections.funnel.added' | t | escape }}"
+        data-error-text="{{ 'sections.funnel.add_error' | t | escape }}"
+        data-refresh-error-text="{{ 'sections.funnel.refresh_error' | t | escape }}"
+      >
+        <p class="quiz__progress" data-quiz-progress aria-live="polite"></p>
+        <div class="quiz__track" aria-hidden="true"><span class="quiz__bar" data-quiz-bar></span></div>
+
+        <form class="quiz__form" data-quiz-form novalidate>
+          {%- for question in questions -%}
+            {%- assign question_number = forloop.index -%}
+            <fieldset class="quiz__step" data-quiz-step {{ question.shopify_attributes }}{% unless forloop.first %} hidden{% endunless %}>
+              <legend class="quiz__question" tabindex="-1">{{ question.settings.question | escape }}</legend>
+              {%- assign lines = question.settings.options | newline_to_br | split: '<br />' -%}
+              {%- for line in lines -%}
+                {%- assign parts = line | split: '|' -%}
+                {%- assign option_label = parts[0] | strip -%}
+                {%- assign option_tag = parts[1] | strip -%}
+                {%- if option_label != blank and option_tag != blank -%}
+                  <label class="quiz__option">
+                    <input type="radio" name="quiz-{{ section.id }}-{{ question_number }}" value="{{ option_tag | escape }}">
+                    <span>{{ option_label | escape }}</span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </fieldset>
+          {%- endfor -%}
+          <div class="quiz__actions">
+            <button type="button" class="button button--secondary" data-quiz-back hidden>{{ 'sections.funnel_quiz.back' | t }}</button>
+            <button type="submit" class="button" data-quiz-next disabled>{{ 'sections.funnel_quiz.next' | t }}</button>
+          </div>
+        </form>
+
+        <div class="quiz__result" data-quiz-result tabindex="-1" role="region" aria-labelledby="QuizResultHeading-{{ section.id }}" hidden>
+          <h2 class="quiz__result-heading" id="QuizResultHeading-{{ section.id }}">{{ section.settings.result_heading | escape }}</h2>
+          <div data-quiz-result-body></div>
+        </div>
+      </funnel-quiz>
+      <script src="{{ 'funnel-quiz.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'bundle-add-to-cart.js' | asset_url }}" defer="defer"></script>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="page-width">
+    <p class="quiz__hint">{{ 'sections.funnel_quiz.empty_hint' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product quiz",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find your board in four questions"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Text under the heading",
+      "default": "Your answers pick one product from the collection below."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Products the quiz can recommend",
+      "info": "Each product needs the \"quiz_tags\" metafield (a list of text values). An answer's tag matches a product when the product lists it. Order the collection by priority: when two products match equally, the first one wins. Sold out products are never recommended."
+    },
+    {
+      "type": "text",
+      "id": "result_heading",
+      "label": "Result heading",
+      "default": "Your match"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "background-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How long have you been riding?"
+        },
+        {
+          "type": "textarea",
+          "id": "options",
+          "label": "Answers",
+          "default": "I have never tried | beginner\nA few seasons | intermediate\nMost of my life | expert",
+          "info": "One answer per line, written as: text the visitor sees | tag. The tag is matched to each product's quiz_tags metafield."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Product quiz",
+      "blocks": [
+        { "type": "question" }
+      ]
+    }
+  ]
+}
+{% endschema %}

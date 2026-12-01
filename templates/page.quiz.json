@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "quiz": {
+      "type": "funnel-quiz",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "How long have you been riding?",
+            "options": "I have never tried | beginner\nA few seasons | intermediate\nMost of my life | expert"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "Where do you ride most?",
+            "options": "Groomed runs | groomed\nPowder and trees | powder\nThe park | park"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "What do you want to spend?",
+            "options": "Under $750 | value\n$750 to $900 | mid\nOver $900 | premium"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "How do you like to ride?",
+            "options": "Easy and relaxed | relaxed\nFast and precise | precise"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4"
+      ],
+      "settings": {
+        "heading": "Find your board in four questions",
+        "intro": "Your answers pick one product from the Board quiz collection.",
+        "collection": "board-quiz",
+        "result_heading": "Your match",
+        "color_scheme": "background-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "quiz"
+  ]
+}

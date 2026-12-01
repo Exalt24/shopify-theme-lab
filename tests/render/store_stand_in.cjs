@@ -11,6 +11,11 @@
 //   POST /cart/add.js                   AJAX Cart API: JSON { items: [{ id, quantity, properties }] }, line by line, 422 when any line is refused or clamped
 //   GET  /cart?sections=a,b             Section Rendering API: { a: "<html>", b: "<html>" }, null for an id it does not know
 //   POST /cart/add                      the no-JavaScript form post (answers with a plain page so a navigation is visible)
+//   GET  .../assets/<file>              any other file of the theme's assets/ folder (options.assetDir, or FUNNEL_ASSET_DIR, is looked in first,
+//                                       which is how a mutated copy of one script is served in place of the real one)
+//   options.main(store)                 the HTML of <main> in place of the bundle section, and options.path the page's path, which is how
+//                                       the funnel pages (tests/render/funnel_pages.cjs) reuse this cart, header and drawer
+//   options.extraVariants               more variants for the cart to know: { id: { title, stock, price } }
 //
 // What it is not: Shopify. The response shapes were read from the real development store on 2026-12-01 (the 422 body is
 // { status, message, description }, a section is wrapped in <div id="shopify-section-ID" class="shopify-section">) and
@@ -56,7 +61,10 @@ function createStore(options = {}) {
   const engine = legacyDir ? null : makeEngineFor(options.liquidDir || process.env.LIQUID_DIR);
   const board = product({ title: 'The Complete Snowboard', handle: 'the-complete-snowboard', cents: 69995, variantId: 5001 });
   const wax = product({ title: 'Selling Plans Ski Wax', handle: 'selling-plans-ski-wax', cents: 2495, variantId: 5002 });
+  const pagePath = options.path || '/pages/sale';
+  const assetDirs = [options.assetDir || process.env.FUNNEL_ASSET_DIR, path.join(ROOT, 'assets')].filter(Boolean);
   const variants = {
+    ...(options.extraVariants || {}),
     [BUNDLE_VARIANT]: { title: 'Rider Starter Bundle', stock: options.bundleStock === undefined ? 5 : options.bundleStock, price: 67995 },
     5001: { title: 'The Complete Snowboard', stock: 5, price: 69995 },
     5002: { title: 'Selling Plans Ski Wax', stock: options.waxStock === undefined ? 0 : options.waxStock, price: 2495 },
@@ -70,6 +78,7 @@ function createStore(options = {}) {
     variants,
     holds: {}, // 'sections' | 'add': a promise the handler waits on before answering
     failures: {}, // 'sections' | 'add': 'abort' | { status, body, type }
+    assetDelay: {}, // asset file name: ms to wait before serving it
     sectionsDelay: [], // one entry per sections request in order: ms to wait before answering
     sectionHtml,
     jsPath,
@@ -99,7 +108,7 @@ function createStore(options = {}) {
   const page = () => legacy ? legacyPage() : `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sale</title></head><body>
 <header><nav id="sentinel">Menu</nav><a href="/cart" id="cart-icon-bubble" class="header__icon">${iconSection(0).replace(/^<div[^>]*>|<\/div>$/g, '')}</a></header>
 <cart-drawer class="drawer is-empty"><div id="CartDrawer" class="cart-drawer"><div id="CartDrawer-Overlay" class="cart-drawer__overlay"></div><div class="drawer__inner" role="dialog" aria-label="Your cart">${drawerInner([])}</div></div></cart-drawer>
-<main id="main">${sectionHtml}</main>
+<main id="main">${options.main ? options.main(store) : sectionHtml}</main>
 <footer id="footer">Footer</footer>
 <script>
   window.__alive = 'same-document';
@@ -130,7 +139,7 @@ ${options.noDrawer ? '<script>document.querySelector("cart-drawer").remove();</s
     store.log.push(entry);
     const json = (status, body, extra = {}) => route.fulfill({ status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body), ...extra });
 
-    if (url.pathname === '/pages/sale') {
+    if (url.pathname === pagePath) {
       // A theme whose Liquid does not render (a section placed by a name that has no file) is a 500 the tests see, never an
       // exception inside the route handler that would end the whole test process before it reports anything.
       let html;
@@ -142,6 +151,14 @@ ${options.noDrawer ? '<script>document.querySelector("cart-drawer").remove();</s
       return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
     }
     if (url.pathname.endsWith('/assets/bundle-add-to-cart.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(store.jsPath, 'utf8') });
+    const asset = /\/assets\/([\w.-]+)$/.exec(url.pathname);
+    if (asset) {
+      const dir = assetDirs.find((d) => fs.existsSync(path.join(d, asset[1])));
+      if (!dir) return route.fulfill({ status: 404, contentType: 'text/plain', body: 'no such asset' });
+      // A delay on one asset (store.assetDelay['ab-test.js'] = ms) is how a slow script is made to show a flash of what the page paints first.
+      if (store.assetDelay[asset[1]]) await new Promise((r) => setTimeout(r, store.assetDelay[asset[1]]));
+      return route.fulfill({ status: 200, contentType: asset[1].endsWith('.css') ? 'text/css' : 'text/javascript', body: fs.readFileSync(path.join(dir, asset[1]), 'utf8') });
+    }
 
     if (url.pathname === '/cart/add.js' && request.method() === 'POST') {
       if (store.failures.add === 'abort') return route.abort('failed');

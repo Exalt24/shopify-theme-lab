@@ -1,0 +1,52 @@
+{%- comment -%}
+  The add to cart button the funnel sections share: a <bundle-add-to-cart> element (assets/bundle-add-to-cart.js) that adds one
+  variant with POST /cart/add.js and redraws the header count and the cart drawer with the Section Rendering API.
+  Parameters: product, variant, source (a hidden line item property, "_funnel", so an order shows which page sold it),
+  form_id, label, sold_out_label, once (true: the button stays off after a successful add).
+  Without JavaScript the form posts to /cart/add the normal way.
+{%- endcomment -%}
+{{ 'section-funnel-shared.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign can_buy = false
+  if variant.available
+    assign can_buy = true
+  endif
+  assign shown_label = label | default: 'Add to cart'
+-%}
+{%- capture items_json -%}
+  [{ "id": {{ variant.id | json }}, "quantity": 1, "properties": { "_funnel": {{ source | json }} } }]
+{%- endcapture -%}
+<bundle-add-to-cart
+  class="funnel-add"
+  {% if once %}
+    data-once
+  {% endif %}
+  data-add-url="{{ routes.cart_add_url }}.js"
+  data-sections-url="{{ routes.cart_url }}"
+  data-sections="cart-icon-bubble,cart-drawer"
+  data-items="{{ items_json | strip | escape }}"
+  data-added-text="{{ 'sections.funnel.added' | t | escape }}"
+  data-error-text="{{ 'sections.funnel.add_error' | t | escape }}"
+  data-refresh-error-text="{{ 'sections.funnel.refresh_error' | t | escape }}"
+>
+  {%- form 'product', product, id: form_id, class: 'funnel-add__form' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}">
+    <input type="hidden" name="properties[_funnel]" value="{{ source | escape }}">
+    <button
+      type="submit"
+      name="add"
+      class="button funnel-add__button"
+      {% unless can_buy %}
+        disabled
+      {% endunless %}
+    >
+      {%- if can_buy -%}
+        {{ shown_label | escape }}
+      {%- else -%}
+        {{ sold_out_label | default: 'Sold out' | escape }}
+      {%- endif -%}
+    </button>
+  {%- endform -%}
+  <p class="funnel-add__message" data-message role="status" hidden></p>
+</bundle-add-to-cart>
+<script src="{{ 'bundle-add-to-cart.js' | asset_url }}" defer="defer"></script>

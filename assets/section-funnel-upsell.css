@@ -1,0 +1,86 @@
+/*
+  funnel-upsell: one offer in a card. A single column on a phone, image, text and button in a row from 750px.
+  Colours come from the colour scheme; the saving is only shown when the product really has a compare at price.
+*/
+
+.upsell {
+  padding: var(--upsell-pad-top, 1.8rem) 0 var(--upsell-pad-bottom, 1.8rem);
+}
+
+.upsell__card {
+  display: grid;
+  gap: 1.6rem;
+  padding: 1.6rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  border-radius: 1.6rem;
+  color: rgb(var(--color-foreground));
+  background: var(--gradient-background);
+}
+
+@media screen and (min-width: 750px) {
+  .upsell__card {
+    grid-template-columns: 16rem 1fr 22rem;
+    align-items: center;
+    padding: 2rem;
+  }
+}
+
+.upsell__media {
+  display: block;
+  aspect-ratio: 1;
+  max-width: 16rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgba(var(--color-foreground), 0.06);
+}
+
+.upsell__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.upsell__heading {
+  margin: 0 0 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.upsell__name {
+  margin: 0 0 0.4rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.upsell__name a {
+  color: inherit;
+}
+
+.upsell__price {
+  display: flex;
+  gap: 0.8rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.upsell__was {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.upsell__sub {
+  margin: 0;
+  font-size: 1.4rem;
+  opacity: 0.85;
+}
+
+.upsell__hint {
+  padding: 2rem 0;
+  text-align: center;
+  opacity: 0.75;
+}

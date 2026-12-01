@@ -1,0 +1,166 @@
+{{ 'section-funnel-upsell.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign offer = section.settings.offer
+  if offer == blank and product != blank
+    assign offer = product.metafields.custom.upsell_offer.value
+  endif
+  assign show = true
+  if offer == blank
+    assign show = false
+  endif
+  if show and product != blank and offer.id == product.id
+    assign show = false
+  endif
+  if show and section.settings.hide_if_in_cart
+    assign already = cart.items | where: 'product_id', offer.id
+    if already.size > 0
+      assign show = false
+    endif
+  endif
+  assign offer_variant = offer.selected_or_first_available_variant
+  assign saving = offer_variant.compare_at_price | minus: offer_variant.price
+  assign sold_out_text = 'sections.funnel_upsell.sold_out' | t
+-%}
+
+{%- style -%}
+  #Upsell-{{ section.id }} {
+    --upsell-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --upsell-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Upsell-{{ section.id }} {
+      --upsell-pad-top: {{ section.settings.padding_top }}px;
+      --upsell-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- if show -%}
+  <div id="Upsell-{{ section.id }}" class="upsell">
+    <div class="page-width">
+      <div class="upsell__card color-{{ section.settings.color_scheme }} gradient">
+        {%- if offer.featured_media != blank -%}
+          <a href="{{ offer.url }}" class="upsell__media">
+            {{
+              offer.featured_media.preview_image
+              | image_url: width: 400
+              | image_tag: loading: 'lazy', widths: '165, 360, 400', sizes: '(min-width: 750px) 160px, 30vw', alt: ''
+            }}
+          </a>
+        {%- endif -%}
+        <div class="upsell__text">
+          <h2 class="upsell__heading">{{ section.settings.heading | escape }}</h2>
+          <p class="upsell__name"><a href="{{ offer.url }}">{{ offer.title | escape }}</a></p>
+          <p class="upsell__price">
+            <span>{{ offer_variant.price | money }}</span>
+            {%- if saving > 0 -%}
+              <s class="upsell__was"><span class="visually-hidden">{{ 'sections.funnel_upsell.was' | t }} </span>{{ offer_variant.compare_at_price | money }}</s>
+            {%- endif -%}
+          </p>
+          {%- if section.settings.text != blank -%}
+            <p class="upsell__sub">{{ section.settings.text | escape }}</p>
+          {%- endif -%}
+        </div>
+        <div class="upsell__action">
+          {%- render 'funnel-add-to-cart',
+            product: offer,
+            variant: offer_variant,
+            source: 'upsell',
+            once: true,
+            form_id: section.id,
+            label: section.settings.button_label,
+            sold_out_label: sold_out_text
+          -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="page-width">
+    <p class="upsell__hint">{{ 'sections.funnel_upsell.empty_hint' | t }}</p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Upsell offer",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "offer",
+      "label": "Product to offer",
+      "info": "Leave empty on a product page to use that product's \"upsell_offer\" metafield (a product). The offer is hidden when it is the page's own product."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Goes well with this"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add to my order"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_if_in_cart",
+      "label": "Hide the offer when it is already in the cart",
+      "default": true,
+      "info": "Checked when the page loads. After a visitor adds the offer, its button stays off for that page view."
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "background-2",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Upsell offer"
+    }
+  ]
+}
+{% endschema %}

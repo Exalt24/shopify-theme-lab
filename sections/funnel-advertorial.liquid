@@ -1,0 +1,283 @@
+{{ 'section-funnel-advertorial.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign offer = section.settings.product
+  assign offer_variant = offer.selected_or_first_available_variant
+  assign sold_out_text = 'sections.funnel_advertorial.sold_out' | t
+-%}
+
+{%- style -%}
+  #Advertorial-{{ section.id }} {
+    --adv-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --adv-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Advertorial-{{ section.id }} {
+      --adv-pad-top: {{ section.settings.padding_top }}px;
+      --adv-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div id="Advertorial-{{ section.id }}" class="advertorial color-{{ section.settings.color_scheme }} gradient">
+  <div class="advertorial__page">
+    <article class="advertorial__article">
+      <header class="advertorial__header">
+        {%- if section.settings.label != blank -%}
+          <p class="advertorial__label">{{ section.settings.label | escape }}</p>
+        {%- endif -%}
+        <h1 class="advertorial__title">{{ section.settings.headline | escape }}</h1>
+        {%- if section.settings.byline != blank or section.settings.date != blank -%}
+          <p class="advertorial__byline">
+            {%- if section.settings.byline != blank -%}<span>{{ section.settings.byline | escape }}</span>{%- endif -%}
+            {%- if section.settings.date != blank -%}<span>{{ section.settings.date | escape }}</span>{%- endif -%}
+          </p>
+        {%- endif -%}
+        {%- if section.settings.image != blank -%}
+          <figure class="advertorial__hero">
+            {{
+              section.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'eager',
+                fetchpriority: 'high',
+                widths: '390, 750, 1200',
+                sizes: '(min-width: 750px) 680px, 100vw',
+                alt: section.settings.image.alt
+            }}
+            {%- if section.settings.image_caption != blank -%}
+              <figcaption>{{ section.settings.image_caption | escape }}</figcaption>
+            {%- endif -%}
+          </figure>
+        {%- endif -%}
+      </header>
+
+      <div class="advertorial__body">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'paragraph' -%}
+              <div class="advertorial__text rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+            {%- when 'heading' -%}
+              <h2 class="advertorial__heading" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+            {%- when 'image' -%}
+              {%- if block.settings.image != blank -%}
+                <figure class="advertorial__figure" {{ block.shopify_attributes }}>
+                  {{
+                    block.settings.image
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '390, 750, 1200',
+                      sizes: '(min-width: 750px) 680px, 100vw',
+                      alt: block.settings.image.alt
+                  }}
+                  {%- if block.settings.caption != blank -%}
+                    <figcaption>{{ block.settings.caption | escape }}</figcaption>
+                  {%- endif -%}
+                </figure>
+              {%- endif -%}
+            {%- when 'quote' -%}
+              <figure class="advertorial__quote" {{ block.shopify_attributes }}>
+                <blockquote><p>{{ block.settings.text | escape }}</p></blockquote>
+                {%- if block.settings.cite != blank -%}
+                  <figcaption>{{ block.settings.cite | escape }}</figcaption>
+                {%- endif -%}
+              </figure>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </article>
+
+    {%- if offer != blank -%}
+      <aside class="advertorial__bar" aria-label="{{ 'sections.funnel_advertorial.bar_label' | t }}">
+        <div class="advertorial__bar-product">
+          {%- if offer.featured_media != blank -%}
+            <div class="advertorial__bar-media">
+              {{
+                offer.featured_media.preview_image
+                | image_url: width: 160
+                | image_tag: loading: 'lazy', widths: '80, 160', sizes: '56px', alt: ''
+              }}
+            </div>
+          {%- endif -%}
+          <p class="advertorial__bar-text">
+            <span class="advertorial__bar-name">{{ offer.title | escape }}</span>
+            <span class="advertorial__bar-price">{{ offer_variant.price | money }}</span>
+          </p>
+        </div>
+        {%- render 'funnel-add-to-cart',
+          product: offer,
+          variant: offer_variant,
+          source: 'advertorial',
+          once: true,
+          form_id: section.id,
+          label: section.settings.button_label,
+          sold_out_label: sold_out_text
+        -%}
+      </aside>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Advertorial article",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Disclosure label",
+      "default": "Advertorial",
+      "info": "Printed above the headline. An article that sells a product should say it is an advertisement; do not empty this to make the page look editorial."
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Why riders are swapping their old board for one that fits"
+    },
+    {
+      "type": "text",
+      "id": "byline",
+      "label": "Byline",
+      "default": "By the Product Team"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "Date text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Lead image"
+    },
+    {
+      "type": "text",
+      "id": "image_caption",
+      "label": "Lead image caption"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product in the sticky bar",
+      "info": "The bar shows its title and price, and its button adds the first available variant to the cart without leaving the page."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Sticky bar button label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "background-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "name": "Paragraph",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Write the story here: the problem, what was tried, and what worked.</p>"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Subheading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "What changed"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "name": "Quote",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Quote",
+          "info": "Only a quote somebody actually said and agreed to have printed."
+        },
+        {
+          "type": "text",
+          "id": "cite",
+          "label": "Who said it"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Advertorial article",
+      "blocks": [
+        { "type": "paragraph" },
+        { "type": "heading" },
+        { "type": "paragraph" }
+      ]
+    }
+  ]
+}
+{% endschema %}

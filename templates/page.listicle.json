@@ -1,0 +1,57 @@
+{
+  "sections": {
+    "list": {
+      "type": "funnel-listicle",
+      "blocks": {
+        "r1": {
+          "type": "reason",
+          "settings": {
+            "title": "The length matches your height and weight",
+            "text": "<p>A board that is too long is hard to turn and one that is too short feels twitchy at speed. The size chart is the first thing to check.</p>"
+          }
+        },
+        "r2": {
+          "type": "reason",
+          "settings": {
+            "title": "The flex matches your level",
+            "text": "<p>Softer boards forgive mistakes. Stiffer boards hold an edge at speed. Pick the one for the rider you are now.</p>"
+          }
+        },
+        "r3": {
+          "type": "reason",
+          "settings": {
+            "title": "The shape matches the terrain",
+            "text": "<p>Groomed runs, powder and the park each reward a different shape. Say where you ride and choose from there.</p>"
+          }
+        },
+        "r4": {
+          "type": "reason",
+          "settings": {
+            "title": "You pay for what you use",
+            "text": "<p>A beginner does not need a competition board. Match the price to how often and how hard you ride.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "label": "Advertisement",
+        "headline": "4 reasons the right board matters more than the brand",
+        "intro": "<p>Short answers to the four things worth checking before you buy a snowboard.</p>",
+        "order": "down",
+        "product": "the-complete-snowboard",
+        "button_label": "See The Complete Snowboard",
+        "color_scheme": "background-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "list"
+  ]
+}

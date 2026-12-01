@@ -1,0 +1,209 @@
+{{ 'section-ab-cta-split.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Render blocking on purpose: the element must be defined before the parser reaches <ab-test>, or the control would paint first.
+  The file is small and cached. See docs/ab-test-harness.md.
+{%- endcomment -%}
+{% # theme-check-disable ParserBlockingScript %}
+<script src="{{ 'ab-test.js' | asset_url }}"></script>
+{% # theme-check-enable ParserBlockingScript %}
+
+{%- liquid
+  assign experiment = section.settings.experiment | handleize | default: 'cta-copy'
+  assign split = section.settings.split | default: 0
+  assign link = section.settings.button_link
+  assign mode = section.settings.mode
+  assign conversion_event = section.settings.conversion_event | strip | default: 'cart:added'
+-%}
+
+{%- style -%}
+  #AbCta-{{ section.id }} {
+    --ab-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --ab-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #AbCta-{{ section.id }} {
+      --ab-pad-top: {{ section.settings.padding_top }}px;
+      --ab-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<noscript><style>#AbCta-{{ section.id }} [data-ab-variant='a'] { display: block; }</style></noscript>
+
+<div id="AbCta-{{ section.id }}" class="ab-cta">
+  <div class="page-width">
+    <ab-test
+      class="ab-cta__test color-{{ section.settings.color_scheme }} gradient"
+      data-experiment="{{ experiment | escape }}"
+      data-split="{{ split }}"
+      data-mode="{{ mode | escape }}"
+      data-conversion-event="{{ conversion_event | escape }}"
+      {% if request.design_mode %}
+        data-preview
+      {% endif %}
+    >
+      <div class="ab-cta__variant" data-ab-variant="a">
+        {%- if request.design_mode -%}<p class="ab-cta__tag">{{ 'sections.ab_cta_split.control' | t }}</p>{%- endif -%}
+        <h2 class="ab-cta__heading">{{ section.settings.heading_a | escape }}</h2>
+        {%- if section.settings.text_a != blank -%}<p class="ab-cta__text">{{ section.settings.text_a | escape }}</p>{%- endif -%}
+        {%- if section.settings.button_label_a != blank and link != blank -%}
+          <a href="{{ link }}" class="button" data-ab-convert>{{ section.settings.button_label_a | escape }}</a>
+        {%- endif -%}
+      </div>
+      <div class="ab-cta__variant" data-ab-variant="b">
+        {%- if request.design_mode -%}<p class="ab-cta__tag">{{ 'sections.ab_cta_split.variant' | t }}</p>{%- endif -%}
+        <h2 class="ab-cta__heading">{{ section.settings.heading_b | escape }}</h2>
+        {%- if section.settings.text_b != blank -%}<p class="ab-cta__text">{{ section.settings.text_b | escape }}</p>{%- endif -%}
+        {%- if section.settings.button_label_b != blank and link != blank -%}
+          <a href="{{ link }}" class="button" data-ab-convert>{{ section.settings.button_label_b | escape }}</a>
+        {%- endif -%}
+      </div>
+    </ab-test>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "A/B call to action",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Experiment"
+    },
+    {
+      "type": "text",
+      "id": "experiment",
+      "label": "Experiment name",
+      "default": "cta-copy",
+      "info": "Sent as experiment_id. Lower case letters, digits and hyphens (anything else is turned into a hyphen). Rename it and every visitor is placed again."
+    },
+    {
+      "type": "range",
+      "id": "split",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Share of visitors who see variant B",
+      "default": 50,
+      "info": "A visitor keeps the variant they were first given, so changing this later only affects new visitors. Pick the sample size before you start and do not stop the moment the result looks good."
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Mode",
+      "options": [
+        { "value": "running", "label": "Running: split visitors and count" },
+        { "value": "control_only", "label": "Paused: everyone sees A, nothing counted" },
+        { "value": "variant_only", "label": "Winner shipped: everyone sees B, nothing counted" }
+      ],
+      "default": "running"
+    },
+    {
+      "type": "text",
+      "id": "conversion_event",
+      "label": "Conversion event",
+      "default": "cart:added",
+      "info": "The browser event that counts as a conversion. cart:added is sent by the bundle, quiz and upsell add to cart buttons. A click on either button below counts as a click conversion."
+    },
+    {
+      "type": "header",
+      "content": "Variant A (control)"
+    },
+    {
+      "type": "text",
+      "id": "heading_a",
+      "label": "Heading",
+      "default": "Find the board that fits how you ride"
+    },
+    {
+      "type": "text",
+      "id": "text_a",
+      "label": "Text",
+      "default": "Four questions, one recommendation."
+    },
+    {
+      "type": "text",
+      "id": "button_label_a",
+      "label": "Button label",
+      "default": "Take the quiz"
+    },
+    {
+      "type": "header",
+      "content": "Variant B"
+    },
+    {
+      "type": "text",
+      "id": "heading_b",
+      "label": "Heading",
+      "default": "Not sure which board to buy?"
+    },
+    {
+      "type": "text",
+      "id": "text_b",
+      "label": "Text",
+      "default": "Answer four questions and we pick one for you."
+    },
+    {
+      "type": "text",
+      "id": "button_label_b",
+      "label": "Button label",
+      "default": "Pick my board"
+    },
+    {
+      "type": "header",
+      "content": "Both variants"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "accent-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "A/B call to action"
+    }
+  ]
+}
+{% endschema %}

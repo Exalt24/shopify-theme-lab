@@ -62,7 +62,17 @@ const block = (name, onRender) => ({
 // options.root: the theme directory the files are read from (the legacy theme passes its own); options.locale: its en.default.json.
 function makeEngine(options = {}) {
   const locale = options.locale || LOCALE;
-  const engine = new Liquid({ root: options.root || ROOT, extname: '.liquid', strictFilters: false, strictVariables: false });
+  const root = options.root || ROOT;
+  // partials: where {% render 'name' %} looks (a theme keeps them in snippets/). globals: what a rendered snippet can still see,
+  // because render gives a snippet its own scope, as Shopify does; routes is one of the objects Shopify makes global.
+  const engine = new Liquid({
+    root,
+    partials: options.partials || [path.join(root, 'snippets')],
+    extname: '.liquid',
+    strictFilters: false,
+    strictVariables: false,
+    globals: { routes: { cart_add_url: '/cart/add', cart_url: '/cart', root_url: '/' }, request: { design_mode: false } },
+  });
 
   const dateFilter = engine.filters.date;
   engine.registerFilter('date', function (value, format) {
@@ -80,6 +90,8 @@ function makeEngine(options = {}) {
   // Ruby's size on a Hash is its number of keys; LiquidJS's filter answers 0 for a plain object.
   engine.registerFilter('size', (v) => (v == null ? 0 : typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).length : v.length || 0));
   engine.registerFilter('asset_url', (name) => `assets/${name}`);
+  // Shopify's handleize: lower case, every run of other characters becomes one hyphen, no hyphen at either end.
+  engine.registerFilter('handleize', (v) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
   engine.registerFilter('stylesheet_tag', (url) => `<link href="${url}" rel="stylesheet" type="text/css" media="all">`);
   engine.registerFilter('money', (cents) => {
     const n = Number(cents || 0) / 100;
@@ -98,7 +110,10 @@ function makeEngine(options = {}) {
   engine.registerFilter('image_url', (image, ...pairs) => {
     const opts = {};
     for (const p of pairs) if (Array.isArray(p)) opts[p[0]] = p[1];
-    return image ? { src: `${image.src}${image.src.includes('?') ? '&' : '?'}width=${opts.width || 0}`, alt: image.alt } : null;
+    if (!image) return null;
+    // Shopify's image_url answers a URL string; image_tag reads it back, so the stand-in is a String that also carries src and alt.
+    const url = `${image.src}${image.src.includes('?') ? '&' : '?'}width=${opts.width || 0}`;
+    return Object.assign(new String(url), { src: url, alt: image.alt });
   });
   engine.registerFilter('image_tag', (image, ...pairs) => {
     if (!image) return '';
@@ -157,10 +172,22 @@ function schemaDefaults(file) {
   return { settings, schema: json };
 }
 
-function renderSection(engine, file, { settings = {}, objects = {} } = {}) {
-  const defaults = schemaDefaults(file).settings;
+// blocks: [{ type, settings }]. Each block gets the defaults its own schema entry declares, an id and shopify_attributes.
+function renderSection(engine, file, { settings = {}, objects = {}, blocks = [] } = {}) {
+  const { settings: defaults, schema } = schemaDefaults(file);
   const merged = { ...defaults, ...settings };
-  const section = { id: 'test1', index: objects.index === undefined ? 1 : objects.index, settings: merged };
+  const blockDefaults = (type) => {
+    const out = {};
+    const def = (schema.blocks || []).find((b) => b.type === type);
+    for (const s of (def && def.settings) || []) if (s.id) out[s.id] = s.default !== undefined ? s.default : '';
+    return out;
+  };
+  const section = {
+    id: objects.sectionId || 'test1',
+    index: objects.index === undefined ? 1 : objects.index,
+    settings: merged,
+    blocks: blocks.map((b, i) => ({ id: `b${i + 1}`, type: b.type, settings: { ...blockDefaults(b.type), ...(b.settings || {}) }, shopify_attributes: `data-shopify-editor-block="b${i + 1}"` })),
+  };
   const routes = { cart_add_url: '/cart/add', cart_url: '/cart', root_url: '/' };
   const ctx = { section, request: { design_mode: false }, routes, ...objects };
   return engine.renderFileSync(`sections/${file}`, ctx);
