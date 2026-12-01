@@ -6,9 +6,9 @@
 
 *The sale hero and bundle block rendered from the real Liquid files: a countdown to one absolute time, then the saving worked out from the actual prices.*
 
-Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open.
+Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four direct response funnel page types and an A/B test harness written in the theme itself.
 
-Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 (countdown and spec table runs on 2026-10-12, Liquid run on 2026-12-01, table in [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)).
+Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 (countdown and spec table runs on 2026-10-12, Liquid run on 2026-12-01, table in [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)). The funnel pages pass 43 of 43 and catch 80 of 80 planted defects, the A/B harness 29 of 29 and 25 of 25, and the analysis script 17 of 17 and 18 of 18 (2026-12-01). Read back from an unpublished theme on the development store, the funnel pages passed 18 of 18 checks.
 
 Store: `dac-dev-store.myshopify.com` (development store, password-protected).
 
@@ -30,27 +30,34 @@ This repo holds those additions as Online Store 2.0 pieces that read the theme's
 baked in, and a script that runs on `DOMContentLoaded`. It cannot be pasted into a theme. This repo holds its conversion
 into editable Online Store 2.0 pieces, and a list of what had to change and why ([`docs/CONVERSION.md`](docs/CONVERSION.md)).
 
-| Piece | File |
-|---|---|
-| Sale hero with a countdown, editable in the theme editor | `sections/sale-event-hero.liquid`, `assets/section-sale-event-hero.css`, `assets/sale-countdown.js` |
-| "What is in the bundle" block for a real bundle product, saving worked out from the real prices | `sections/bundle-contents.liquid`, `assets/section-bundle-contents.css` |
-| A sale landing page and a sale collection template | `templates/page.sale-landing.json`, `templates/collection.sale-event.json` |
-| Design intent, colour and token mapping, rules to keep | `DESIGN.md` |
-| Dev-store data: bundle product, smart collection, page, metafields, a discount ending when the countdown does | `scripts/seed_sale_demo.py` |
+The pieces: `sections/sale-event-hero.liquid` (a hero with a countdown, editable in the theme editor), `sections/bundle-contents.liquid` (a bundle block that works the saving out from the real prices), a sale landing page and a sale collection template, `DESIGN.md` (design intent and the colour and token mapping) and `scripts/seed_sale_demo.py` (dev store data, with a discount that ends when the countdown does).
 
 The sections take their colours from the theme's colour schemes and end the countdown at one absolute instant. They handle a re-render through a custom element. They keep the bundle as its own product with its own price. The full behaviour list with the trade-offs is in [docs/sale-sections.md](docs/sale-sections.md).
 
 ## New: the bundle button adds without a page reload (December 2026)
 
-The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element written like `sale-countdown.js`. It sends one `POST /cart/add.js` with a JSON `items` body (the bundle line, with a property listing what it includes), which is Shopify's AJAX Cart API. A 422 (sold out, or all of the stock already in the cart) is shown next to the button. After a successful add it sends `GET /cart?sections=cart-icon-bubble,cart-drawer`, which is the Section Rendering API, parses the returned HTML and replaces only the header cart count and the cart drawer's inner panel.
-
-It locks the button while the add is in flight, aborts an older refresh when a newer one starts, and removes its listener and aborts its request when the theme editor removes it. Without JavaScript the form still posts to `/cart/add`. Running it on the development store found two things the stand-in had hidden: `/cart?sections=` answers with the cart's own JSON when the request asks for JSON, and a 422 from `/cart/add.js` can still be a partial add, so the cart is redrawn after a refused add too. Both are fixed and each has a test. The behaviour list, how it was tested and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element written like `sale-countdown.js`. It sends one `POST /cart/add.js` with a JSON `items` body, which is Shopify's AJAX Cart API, and shows a 422 next to the button. After a successful add it sends `GET /cart?sections=cart-icon-bubble,cart-drawer`, which is the Section Rendering API, and replaces only the header cart count and the cart drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. Running it on the development store found two things the stand-in had hidden (a JSON `Accept` header gets the cart back instead of the sections, and a 422 can still be a partial add), both fixed and tested. The behaviour list and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
 
 ## New: the bundle block ported to a legacy theme (December 2026)
 
-`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, `templates/page.sale-landing.liquid` places the sections with `{% section %}`, and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer, which Timber builds in the browser. The script changed only in its table of section targets.
+`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, `templates/page.sale-landing.liquid` places the sections with `{% section %}`, and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer, which Timber builds in the browser. The script changed only in its table of section targets (and carries the `cart:added` event the funnel pages added to the Dawn copy).
 
-Debut's repository answers 404, so there was no tag to pin. The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do, the theme lists before and after, and what was not tested (other legacy themes, the theme editor, Shopify's theme store, a live shop) are in [docs/legacy-theme.md](docs/legacy-theme.md).
+The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do and what was not tested are in [docs/legacy-theme.md](docs/legacy-theme.md).
+
+## New: four funnel page types as native sections (December 2026)
+
+Four direct response page types are now Online Store 2.0 sections with typed settings, presets, locale keys and templates, and no page builder or app:
+
+- **Advertorial** (`sections/funnel-advertorial.liquid`): a long form article at a reading width, a disclosure label and a product bar that sticks to the bottom of the screen without a script.
+- **Listicle** (`sections/funnel-listicle.liquid`): numbered reasons that count up or down, ending on a product button.
+- **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product, a sold out product is never picked and a score of zero is no match. The result adds to the cart.
+- **Upsell** (`sections/funnel-upsell.liquid`): one related product added with `POST /cart/add.js`, then the header count and the cart drawer are redrawn with the Section Rendering API, like the bundle button.
+
+The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Nobody clicked through them on the store, and there is no traffic, so there is no conversion result: [docs/funnel-pages.md](docs/funnel-pages.md).
+
+## New: an A/B test harness in the theme (December 2026)
+
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. This is not Intelligems, Shoplift, VWO or Convert, nothing here is connected to one and no lift was measured: [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
 ## What is in here
 
@@ -63,15 +70,19 @@ Debut's repository answers 404, so there was no tag to pin. The tests pass 29 of
 
 Reference pages:
 
+- [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
+- [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
+- [docs/test-results.md](docs/test-results.md): every suite with its latest count and date
+
 - [docs/bundle-cart-api.md](docs/bundle-cart-api.md): the bundle button's AJAX Cart API add and Section Rendering API refresh, how it was tested and what was not
 - [docs/legacy-theme.md](docs/legacy-theme.md): the legacy theme port, what changed and how it was checked
 - [docs/sale-sections.md](docs/sale-sections.md): what the sale sections do, the check table and what the Liquid tests are and are not
 - [docs/storefront-and-preview.md](docs/storefront-and-preview.md): the check on the real storefront and theme editor, and the static preview build
-- [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md): which stock Dawn files are tracked and how to use the sections in your own theme
+- [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md): the tracked stock files and how to use the sections in your own theme
 - [docs/seo-and-spec-table.md](docs/seo-and-spec-table.md): the breadcrumb snippet, the spec table and the five product pages the layout came from
 - [docs/performance.md](docs/performance.md): `perf/` tooling, what was tried and thrown away, and the original diagnosis
-- [docs/cro-review.md](docs/cro-review.md): the sale page reviewed against conversion rate optimization practice, and which checks a development store covers
-- [docs/verification.md](docs/verification.md): `theme check` offense counts, earlier browser checks and why a linter is not a validator
+- [docs/cro-review.md](docs/cro-review.md): the sale page reviewed against conversion rate optimization practice
+- [docs/verification.md](docs/verification.md): `theme check` offense counts and earlier browser checks
 - [docs/STORE_CHECK.md](docs/STORE_CHECK.md) and [docs/CONVERSION.md](docs/CONVERSION.md): the real-store record with screenshots, and what changed in the conversion
 
 ![The sale landing page on the real storefront](docs/store-check/landing-desktop-manila.png)
@@ -92,7 +103,7 @@ npx playwright install chromium
 npm run preview
 ```
 
-`npm run preview` renders both sections from the real files, fed with the dev store's own product titles, prices and images read from its public Storefront API. It screenshots them at 390px and 1280px. It needs the stock Dawn files this repo overlays, so run it from a checkout of Shopify's Dawn v9.0.0 or earlier with this repo's files copied over it. Setup and token variables are in [docs/storefront-and-preview.md](docs/storefront-and-preview.md). To try the sale sections in your own Dawn-based theme, copy only the files listed in [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md) and merge the `sections.sale_event_hero` and `sections.bundle_contents` keys into your own locale file. `scripts/seed_sale_demo.py` seeds the author's development store only. It refuses any other shop.
+`npm run preview` renders both sale sections from the real files, fed with the dev store's own product titles, prices and images read from its public Storefront API, and screenshots them at 390px and 1280px. It needs the stock Dawn files this repo overlays, so run it from a checkout of Shopify's Dawn v9.0.0 or earlier with this repo's files copied over it (setup in [docs/storefront-and-preview.md](docs/storefront-and-preview.md)). To use the sections in your own Dawn-based theme, copy the files listed in [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md) and merge the new locale keys into your own locale file. The seed scripts seed the author's development store only and refuse any other shop.
 
 ![Laptop width](preview/laptop-1280.png)
 ![Phone width](preview/phone-390.png)
@@ -100,54 +111,36 @@ npm run preview
 ## Tests
 
 ```bash
-npm test
-npm run test:mutants
-npm run test:liquid
-npm run test:liquid-mutants
+npm test && npm run test:mutants
+npm run test:liquid && npm run test:liquid-mutants
 npm run test:spec
-npm run test:cart
-npm run test:cart-mutants
-npm run test:legacy
-npm run test:legacy-mutants
+npm run test:cart && npm run test:cart-mutants
+npm run test:legacy && npm run test:legacy-mutants
+npm run test:funnel && npm run test:funnel-mutants
+npm run test:ab && npm run test:ab-mutants
+npm run test:ab-analysis && npm run test:ab-analysis-mutants
+npm run check:theme
 ```
 
-The tests need Playwright (`npm install`, then `npx playwright install chromium`). Figures from runs on 2026-10-12:
-
-| Check | Result |
-|---|---|
-| `shopify theme check --output json`, filtered to the sale sections' own files | 0 offenses |
-| `node tests/countdown.test.cjs`: Chromium with a controlled clock | 22 of 22 |
-| `node tests/countdown_mutants.cjs`: planted defects | 15 of 15 caught |
-| `node tests/liquid.test.cjs`: the real section Liquid executed through LiquidJS with Shopify's objects stubbed | 25 of 25 (20 on 2026-10-12, 5 added 2026-12-01 for the bundle button's attributes) |
-| `node tests/liquid_mutants.cjs`: planted defects in the Liquid | 23 of 23 caught (16 on 2026-10-12, 7 added 2026-12-01) |
-| `node tests/bundle_cart.test.cjs` (`npm run test:cart`): the real section and script in Chromium against a stand-in storefront (2026-12-01) | 24 of 24 |
-| `node tests/bundle_cart_mutants.cjs` (`npm run test:cart-mutants`): planted defects in the script and the Liquid (2026-12-01) | 25 of 25 caught |
-| `node tests/live_bundle_cart.cjs`: the same flows in Edge against the development store, not in CI because it needs the storefront password and an Admin token (2026-12-01) | 9 of 9 |
-| `node tests/live_mutants.cjs`: four planted defects served to the live page | 4 of 4 caught |
-| `node tests/legacy_bundle_cart.test.cjs` (`npm run test:legacy`): the legacy theme's real template, sections and script in Chromium against a stand-in storefront (2026-12-01) | 29 of 29 |
-| `node tests/legacy_mutants.cjs` (`npm run test:legacy-mutants`): planted defects in a copy of the legacy theme (2026-12-01) | 37 of 37 caught |
-| `shopify theme check` on `legacy-theme/` (`node scripts/theme_check_summary.cjs legacy-theme`) | 207 offenses in the whole theme (138 are stock Timber's), 0 in the files this repo wrote |
-| `node tests/live_legacy_theme.cjs`: the pushed unpublished theme `legacy-timber-demo` in Edge, not in CI because it needs the storefront password (2026-12-01) | 8 of 8, and 3 of 3 planted defects caught |
-| `node tests/spec_table.test.cjs` (`npm run test:spec`): the older spec table through LiquidJS | 7 of 7 |
-
-[docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [docs/verification.md](docs/verification.md).
+The tests need Playwright (`npm install`, then `npx playwright install chromium`). Every suite with its latest count and date is in [docs/test-results.md](docs/test-results.md); the proof line at the top has the headline figures.
 
 ## Next steps
 
 What comes next:
 
 - Build and save a page by hand in the editor.
+- Click through the funnel pages in a browser on the development store, and wire the A/B events into Google Tag Manager.
 - Take the sale through Shopify's hosted checkout page (the discount was read from a real cart).
 - Support bundle quantities beyond one part.
 - Price every variant of a multi-variant bundle (today it prices the first available one).
 
-Two limits of the hero (the typed-time zone picker's five fixed offsets, and the contrast of the `accent-2` and `background-2` colour schemes) are written up in [docs/sale-sections.md](docs/sale-sections.md#known-limits). Locale keys exist in English for the new sections.
+Two limits of the hero (the typed-time zone picker's five fixed offsets, and the contrast of the `accent-2` and `background-2` colour schemes) are written up in [docs/sale-sections.md](docs/sale-sections.md#known-limits).
 
 The performance figures are lab figures under Lighthouse's mobile preset. The app-cost figures are an upper bound. Both caveats are in [docs/performance.md](docs/performance.md).
 
 ## Stack
 
-Liquid on Shopify's Dawn theme and on Timber (a legacy theme), the Shopify CLI and `theme check`, JavaScript tests on Node with Playwright and LiquidJS, Sass, Lighthouse, and Python 3 for the seed script.
+Liquid on Shopify's Dawn theme and on Timber (a legacy theme), vanilla JavaScript custom elements, the Shopify CLI and `theme check`, JavaScript tests on Node with Playwright and LiquidJS, Sass, Lighthouse, and Python 3 for the seed scripts.
 
 ## License
 

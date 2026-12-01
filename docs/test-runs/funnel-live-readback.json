@@ -1,0 +1,97 @@
+{
+  "store": "dac-dev-store.myshopify.com",
+  "theme": "191664881885",
+  "at": "2026-12-01T13:53:54.068Z",
+  "results": [
+    {
+      "name": "every page answers 200 on the unpublished theme with no Liquid error and no missing translation",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "advertorial: one h1, the disclosure label, the product bar with a numeric variant, and the A/B element with both variants",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "listicle: an ordered list that counts down 4 to 1 and a closing button to the product",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "quiz: four questions, eleven answers, and the product table the script parses, with the sold out board marked unavailable",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "quiz: the real scoring run on the live table picks sensible boards and never a sold out one",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "upsell: the product page template offers Selling Plans Ski Wax from the product metafield, with a numeric variant and the source tag",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-funnel-advertorial.css is served by the store (200, 2703 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-funnel-shared.css is served by the store (200, 472 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset bundle-add-to-cart.js is served by the store (200, 4034 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-ab-cta-split.css is served by the store (200, 1031 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset ab-test.js is served by the store (200, 4002 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-funnel-listicle.css is served by the store (200, 1649 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-funnel-quiz.css is served by the store (200, 3003 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset funnel-quiz.js is served by the store (200, 6706 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "asset section-funnel-upsell.css is served by the store (200, 1181 bytes, minified: true)",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the served ab-test.js, run in a sandbox, hashes and places 2000 visitors exactly as the repo file does",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the served funnel-quiz.js scores the live table exactly as the repo file does",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the served add to cart element carries the cart:added event and data-once, and the served style sheets carry the sticky bar and the grid",
+      "passed": true,
+      "why": ""
+    }
+  ]
+}

@@ -14,6 +14,8 @@ locale files, 30 are one key the dev theme's product section uses, `products.pro
 
 Re-run on 2026-12-01 after the bundle button added four locale keys (`includes_property`, `added`, `add_error`, `refresh_error`) to `en.default.json`: the whole theme reported 615 offenses, 600 of them `MatchingTranslations` (the 480 above plus the 4 new keys missing from the 30 other locale files), and the bundle section, its CSS, its script and the locale keys report 0.
 
+Re-run on 2026-12-01 for the funnel pages, with `node scripts/theme_check_root.cjs` (a scratch copy of the root theme's folders, because running `shopify theme check` over the repo root also walks `legacy-theme/` and reads its locale files as the root theme's, which filled the report with translation keys "missing" from files that have them): the whole theme reported 1275 offenses, 1260 of them `MatchingTranslations` (the 600 above plus the 22 new keys missing from the 30 other locale files), and the funnel sections, the snippet, the templates, the new scripts and style sheets and the changed add button script report 0. The one parser blocking script in `sections/ab-cta-split.liquid` is on purpose and disabled in place with a comment that says why.
+
 Earlier verification (done on the dev store at the time and not committed; the dev store no longer carries spec metafields): the rendered output was checked in a real browser at 1280px and 390px: the spec
 table renders as a `dl` with real metafield values, the breadcrumb emits a valid
 two-item trail on a product page and nothing at all on the home page, exactly one

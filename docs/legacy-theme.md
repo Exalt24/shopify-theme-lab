@@ -31,7 +31,7 @@ The base is Shopify's open Timber framework instead: `Shopify/Timber`, tag `v2.2
 | Schema | `tag`, `class`, `presets`, `t:` labels | no `presets` (a preset is what lets the editor offer a section to add; a static section is placed by the template's tag instead), no `tag` or `class`, plain English labels |
 | Header cart count | `cart-icon-bubble`, a stock Dawn section | Timber hard-codes the cart link in `layout/theme.liquid`, and the Section Rendering API only returns sections, so the link moved into a new `header-cart` section; `#CartCount` and `#CartCost` keep their ids so Timber's own `ajax-cart.js` still finds them |
 | Cart drawer | `cart-drawer`, a Liquid section | Timber's drawer is built in the browser by `ajax-cart.js` and cannot be redrawn by the Section Rendering API, so the page gets a `cart-summary` section (lines, what each includes, total) and the script finds no `cart-drawer` element and opens nothing |
-| The button's script | `assets/bundle-add-to-cart.js` | the same file with one change: its table of section targets. `tests/legacy_bundle_cart.test.cjs` fails if any other line drifts |
+| The button's script | `assets/bundle-add-to-cart.js` | the same file as the Dawn one with one change: its table of section targets (it also carries the `cart:added` event and `data-once` that the funnel pages added to the Dawn copy, kept identical on purpose). `tests/legacy_bundle_cart.test.cjs` fails if any other line drifts |
 | Layout and class names | Dawn's `page-width`, `button`, `rem` spacing | Timber's `wrapper`, `btn`, `px` spacing |
 | Locale | `en.default.json` keys under `sections.bundle_contents` | the same keys in Timber's `en.default.json`, plus two for the cart summary |
 
