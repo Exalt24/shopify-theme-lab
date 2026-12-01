@@ -1,0 +1,66 @@
+{
+  "current": {
+    "ajax_cart_method": "drawer",
+    "cart_notes_enable": true,
+    "color_body_bg": "#fff",
+    "color_body_text": "#333333",
+    "color_borders": "#e5e5e5",
+    "color_footer_bg": "#f2f2f2",
+    "color_footer_social_link": "#bbbbbb",
+    "color_footer_text": "#636363",
+    "color_primary": "#747474",
+    "color_secondary": "#bbb",
+    "favicon_enable": false,
+    "footer_newsletter_enable": true,
+    "footer_social_enable": true,
+    "logo_use_image": false,
+    "social_facebook_link": "",
+    "social_twitter_link": "",
+    "color_bundle_bg": "#f2f2f2",
+    "color_bundle_text": "#333333",
+    "sections": {
+      "header-cart": {
+        "type": "header-cart",
+        "settings": {
+          "show_cost": true
+        }
+      },
+      "bundle-contents": {
+        "type": "bundle-contents",
+        "settings": {
+          "bundle_product": "rider-starter-bundle",
+          "heading": "",
+          "subheading": "Everything in one box, at one price.",
+          "show_savings": true,
+          "show_add_to_cart": true,
+          "padding_top": 36,
+          "padding_bottom": 36
+        }
+      },
+      "cart-summary": {
+        "type": "cart-summary",
+        "settings": {}
+      }
+    }
+  },
+  "presets": {
+    "Default": {
+      "ajax_cart_method": "drawer",
+      "cart_notes_enable": true,
+      "color_body_bg": "#fff",
+      "color_body_text": "#333333",
+      "color_borders": "#e5e5e5",
+      "color_footer_bg": "#f2f2f2",
+      "color_footer_social_link": "#bbbbbb",
+      "color_footer_text": "#636363",
+      "color_primary": "#747474",
+      "color_secondary": "#bbb",
+      "favicon_enable": false,
+      "footer_newsletter_enable": true,
+      "footer_social_enable": true,
+      "logo_use_image": false,
+      "social_facebook_link": "",
+      "social_twitter_link": ""
+    }
+  }
+}

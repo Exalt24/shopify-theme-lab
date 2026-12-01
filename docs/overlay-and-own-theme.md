@@ -13,3 +13,5 @@ purpose (see `.gitignore`), but a few edited or stock files are tracked because 
 product handles), so on another store create the two metafield definitions (`custom.bundle_items`,
 `custom.sale_ends_at`) and the discount by hand. The tests need Playwright: `npm install`, `npx playwright install chromium`, then `npm test`
 and `npm run test:mutants`.
+
+`legacy-theme/` is not part of the overlay: it is a separate theme directory (Shopify's Timber with the bundle block ported in), pushed with `shopify theme push --path legacy-theme`. See [legacy-theme.md](legacy-theme.md).

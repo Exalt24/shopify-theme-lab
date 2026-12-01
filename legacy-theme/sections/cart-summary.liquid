@@ -1,0 +1,44 @@
+{% comment %}
+  A short list of what is in the cart, for the sale landing page. A vintage theme like this one has its cart in a
+  JavaScript-built drawer (ajax-cart.js and a Handlebars template), which the Section Rendering API cannot redraw,
+  so this is the section the bundle button refreshes: GET /cart?sections=header-cart,cart-summary.
+{% endcomment %}
+<div class="wrapper">
+  <div id="CartSummary" class="cart-summary">
+    <h2 class="cart-summary__title">{{ 'sections.cart_summary.title' | t }}</h2>
+    {%- if cart.item_count == 0 -%}
+      <p class="cart-summary__empty">{{ 'cart.general.empty' | t }}</p>
+    {%- else -%}
+      <ul class="cart-summary__lines">
+        {%- for item in cart.items -%}
+          <li class="cart-summary__line">
+            <span class="cart-summary__name">{{ item.product.title | escape }}</span>
+            <span class="cart-summary__qty">x{{ item.quantity }}</span>
+            {%- comment -%}
+              The size FILTER, as Debut's cart does: `item.properties.size` answered false on the development store
+              (the stand-in for Shopify's renderer answered true, so only the real store showed it).
+            {%- endcomment -%}
+            {%- assign property_size = item.properties | size -%}
+            {%- if property_size > 0 -%}
+              <dl class="cart-summary__props">
+                {%- for property in item.properties -%}
+                  {%- unless property.last == blank -%}
+                    <dt>{{ property.first | escape }}:</dt>
+                    <dd>{{ property.last | escape }}</dd>
+                  {%- endunless -%}
+                {%- endfor -%}
+              </dl>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      <p class="cart-summary__total">{{ 'sections.cart_summary.total' | t }}: {{ cart.total_price | money }}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart summary"
+}
+{% endschema %}

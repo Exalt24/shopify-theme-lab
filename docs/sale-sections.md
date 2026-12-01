@@ -59,3 +59,9 @@ that prints a time in a given offset). It runs the real `.liquid` files, so the 
 it is not Shopify's renderer. The two things it cannot prove, how Shopify prints a `date_time` metafield and what the
 theme editor lists and offers, were read on the real store the same day (below); how the editor re-renders a section was not exercised there. The section prints the offset it was
 rendered in precisely so the end moment is right either way, and the tests check that for six zones.
+
+## Known limits
+
+The typed-time zone picker offers five fixed offsets. One is a summer-time offset for Sydney and Melbourne, and none follows the changeover. A sale between roughly March and October should use the collection metafield instead.
+
+The colour-scheme options `accent-2` and `background-2` need a contrast check on this store's own colours. `accent-2` #45c0b6 is 2.2:1 against white. `background-2` #6b6b6b is 3.9:1 against black, which fails for body text and passes for large text. The hero's colour-scheme setting carries a generic hint to check the heading's contrast after changing it.

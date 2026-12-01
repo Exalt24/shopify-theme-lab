@@ -1,0 +1,186 @@
+/*
+  bundle-contents (legacy theme): colours come from two theme settings, spacing is in px because this theme has no
+  rem scale. Everything sits under .bundle-contents so nothing leaks into other sections.
+*/
+
+.bundle-contents {
+  padding: var(--bundle-pad-top, 36px) 0 var(--bundle-pad-bottom, 36px);
+}
+
+.bundle-contents__card {
+  padding: 24px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 20px;
+  color: var(--bundle-text, #333);
+  background: var(--bundle-bg, #f2f2f2);
+}
+
+@media screen and (min-width: 750px) {
+  .bundle-contents__card {
+    padding: 32px;
+  }
+}
+
+.bundle-contents__heading {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+
+.bundle-contents__sub {
+  margin: 0 0 24px;
+  opacity: 0.75;
+}
+
+.bundle-contents__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.bundle-contents__item {
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+}
+
+.bundle-contents__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bundle-contents__media {
+  margin-bottom: 12px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.bundle-contents__media img,
+.bundle-contents__media svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bundle-contents__name {
+  display: block;
+  font-weight: 600;
+}
+
+.bundle-contents__link:hover .bundle-contents__name,
+.bundle-contents__link:focus .bundle-contents__name {
+  text-decoration: underline;
+}
+
+.bundle-contents__price {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.75;
+}
+
+.bundle-contents__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 0 0 20px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.3);
+}
+
+.bundle-contents__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bundle-contents__row dt {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.bundle-contents__row dd {
+  margin: 0;
+}
+
+.bundle-contents__row--price dd {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.bundle-contents__row--save dd {
+  font-weight: 700;
+}
+
+.bundle-contents__form {
+  margin: 0;
+}
+
+.bundle-contents__hint {
+  padding: 20px 0;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.bundle-contents__cart {
+  display: block;
+}
+
+.bundle-contents__button[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.bundle-contents__message {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.bundle-contents__message[hidden] {
+  display: none;
+}
+
+/* The error is told in words and a bold weight, so it never rests on colour alone. */
+.bundle-contents__message[data-state='error'] {
+  font-weight: 700;
+}
+
+.cart-summary {
+  margin: 0 0 36px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+}
+
+.cart-summary__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.cart-summary__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-summary__props {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.cart-summary__props dt,
+.cart-summary__props dd {
+  display: inline;
+  margin: 0;
+}
+
+.cart-summary__total {
+  margin: 8px 0 0;
+  font-weight: 700;
+}

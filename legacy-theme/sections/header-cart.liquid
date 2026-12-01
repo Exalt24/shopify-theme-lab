@@ -1,0 +1,32 @@
+{% comment %}
+  The cart link of the header, moved out of layout/theme.liquid into a section so the Section Rendering API can
+  redraw it (GET /cart?sections=header-cart). Timber's ajax-cart.js still finds #CartCount and #CartCost in here.
+  The link element itself keeps its id so the script replaces only what is inside it and the stock drawer's click
+  handler stays attached.
+{% endcomment %}
+<div>
+  <a href="{{ routes.cart_url }}" id="HeaderCartLink" class="site-header__cart-toggle js-drawer-open-right" aria-controls="CartDrawer" aria-expanded="false">
+    <span class="icon icon-cart" aria-hidden="true"></span>
+    {{ 'layout.cart.title' | t }}
+    (<span id="CartCount">{{ cart.item_count }}</span>
+    {{ 'layout.cart.items_count' | t: count: cart.item_count }}
+    {%- if section.settings.show_cost %}
+    <span id="CartCost">{{ cart.total_price | money }}</span>
+    {%- endif -%}
+    )
+  </a>
+</div>
+
+{% schema %}
+{
+  "name": "Header cart",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_cost",
+      "label": "Show the cart total",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

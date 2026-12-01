@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-01T12:22:01.835Z",
+  "store": "dac-dev-store.myshopify.com",
+  "themeId": "191661572317",
+  "page": "/pages/winter-sale-landing",
+  "mutantScript": false,
+  "summary": "7/8 passed",
+  "results": [
+    {
+      "name": "the pushed legacy theme renders the landing page through its .liquid template, with the three static sections",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "before adding: header count 0 and an empty cart summary",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "one click adds with POST /cart/add.js and redraws with GET /cart?sections=header-cart,cart-summary, no navigation",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the cart summary lists the bundle with its Includes property, and the header total moved off zero",
+      "passed": false,
+      "why": "summary: In your cart Rider Starter Bundle x1 Total: $679.95"
+    },
+    {
+      "name": "only the two target nodes were written: the cart link element is the same node and nothing else changed",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "a second click adds again, one submit listener of the element, the same nodes redrawn",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the stock ajax cart link still works after the redraw: clicking it opens the theme's own cart drawer",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "no page errors and no failed requests of the page itself",
+      "passed": true,
+      "why": ""
+    }
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/cart/add.js",
+      "search": ""
+    },
+    {
+      "method": "GET",
+      "path": "/cart",
+      "search": "?sections=header-cart%2Ccart-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/cart/add.js",
+      "search": ""
+    },
+    {
+      "method": "GET",
+      "path": "/cart",
+      "search": "?sections=header-cart%2Ccart-summary"
+    }
+  ]
+}

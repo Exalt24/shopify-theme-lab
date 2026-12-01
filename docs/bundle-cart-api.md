@@ -56,7 +56,7 @@ The only store change is the bundle variant's inventory for the limit and sold-o
 
 ## Not tested on
 
-- **A theme that is not Dawn-based, and legacy themes** (the section ids and the two selectors in `TARGETS` are stock Dawn's).
+- **A theme that is not Dawn-based** (the section ids and the two selectors in `TARGETS` are stock Dawn's). One legacy theme, Timber, was run with a changed `TARGETS` table: [legacy-theme.md](legacy-theme.md).
 - **Cart type "notification" or "page".** Only the drawer was run on the store. The no-drawer path was run against the stand-in, where the header still updates.
 - **Another browser.** Chromium (Playwright) for the stand-in tests and Edge for the live run. Firefox and Safari were not run.
 - **A screen reader.** The message region is a `status` region and becomes an `alert` for an error, but no screen reader was run on it.

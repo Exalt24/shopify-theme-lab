@@ -4,6 +4,9 @@
 //
 //   GET  /pages/sale                    the page: header cart link, cart drawer, and the REAL bundle-contents section
 //                                       rendered through LiquidJS (tests/render/shopify_liquid.cjs)
+//                                       With options.themeDir (or LEGACY_DIR) it serves the LEGACY theme instead: the real
+//                                       templates/page.sale-landing.liquid places the sections with {% section %}, the real
+//                                       header-cart and cart-summary sections answer /cart?sections=, and there is no drawer.
 //   GET  .../assets/bundle-add-to-cart.js  the script under test (BUNDLE_CART_JS swaps in a mutated copy)
 //   POST /cart/add.js                   AJAX Cart API: JSON { items: [{ id, quantity, properties }] }, line by line, 422 when any line is refused or clamped
 //   GET  /cart?sections=a,b             Section Rendering API: { a: "<html>", b: "<html>" }, null for an id it does not know
@@ -16,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { makeEngine, product, bundleProduct, renderSection } = require('./shopify_liquid.cjs');
+const { makeLegacy } = require('./legacy_theme.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ORIGIN = 'https://store.test';
@@ -47,17 +51,18 @@ function drawerSection(lines) {
 }
 
 function createStore(options = {}) {
-  const jsPath = path.resolve(options.js || process.env.BUNDLE_CART_JS || path.join(ROOT, 'assets', 'bundle-add-to-cart.js'));
-  const engine = makeEngineFor(options.liquidDir || process.env.LIQUID_DIR);
+  const legacyDir = options.themeDir || process.env.LEGACY_DIR || null;
+  const jsPath = path.resolve(options.js || process.env.BUNDLE_CART_JS || (legacyDir ? path.join(legacyDir, 'assets', 'bundle-add-to-cart.js') : path.join(ROOT, 'assets', 'bundle-add-to-cart.js')));
+  const engine = legacyDir ? null : makeEngineFor(options.liquidDir || process.env.LIQUID_DIR);
   const board = product({ title: 'The Complete Snowboard', handle: 'the-complete-snowboard', cents: 69995, variantId: 5001 });
   const wax = product({ title: 'Selling Plans Ski Wax', handle: 'selling-plans-ski-wax', cents: 2495, variantId: 5002 });
   const variants = {
-    [BUNDLE_VARIANT]: { title: 'Rider Starter Bundle', stock: options.bundleStock === undefined ? 5 : options.bundleStock },
-    5001: { title: 'The Complete Snowboard', stock: 5 },
-    5002: { title: 'Selling Plans Ski Wax', stock: options.waxStock === undefined ? 0 : options.waxStock },
+    [BUNDLE_VARIANT]: { title: 'Rider Starter Bundle', stock: options.bundleStock === undefined ? 5 : options.bundleStock, price: 67995 },
+    5001: { title: 'The Complete Snowboard', stock: 5, price: 69995 },
+    5002: { title: 'Selling Plans Ski Wax', stock: options.waxStock === undefined ? 0 : options.waxStock, price: 2495 },
   };
   const bundle = bundleProduct([board, wax], 67995, true, BUNDLE_VARIANT);
-  const sectionHtml = renderSection(engine, 'bundle-contents.liquid', { settings: { bundle_product: bundle, show_add_to_cart: true, ...(options.settings || {}) } });
+  const sectionHtml = legacyDir ? '' : renderSection(engine, 'bundle-contents.liquid', { settings: { bundle_product: bundle, show_add_to_cart: true, ...(options.settings || {}) } });
 
   const store = {
     lines: [], // the server-side cart: { id, title, quantity, properties }
@@ -71,7 +76,27 @@ function createStore(options = {}) {
     count: () => store.lines.reduce((n, l) => n + l.quantity, 0),
   };
 
-  const page = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sale</title></head><body>
+  // The legacy theme's Liquid is the real files; only the objects around them (cart, page, shop) are stubbed here.
+  const legacy = legacyDir ? makeLegacy(legacyDir, { products: { 'rider-starter-bundle': bundle } }) : null;
+  const legacyGlobals = () => ({
+    settings: legacy.settings,
+    routes: { cart_add_url: '/cart/add', cart_url: '/cart', root_url: '/' },
+    request: { design_mode: false },
+    page: { title: 'Winter sale', content: '<p>A sale page.</p>' },
+    cart: {
+      item_count: store.count(),
+      total_price: store.lines.reduce((n, l) => n + l.quantity * variants[l.id].price, 0),
+      items: store.lines.map((l) => ({ product: { title: l.title }, quantity: l.quantity, properties: l.properties || {} })),
+    },
+  });
+  const legacyPage = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sale</title></head><body>
+<div id="PageContainer"><header class="site-header"><nav id="sentinel">Menu</nav>${legacy.renderString("{% section 'header-cart' %}", legacyGlobals())}</header>
+<main id="main">${legacy.renderTemplate('page.sale-landing', legacyGlobals())}</main>
+<footer id="footer">Footer</footer></div>
+<script>window.__alive = 'same-document';</script>
+</body></html>`;
+
+  const page = () => legacy ? legacyPage() : `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sale</title></head><body>
 <header><nav id="sentinel">Menu</nav><a href="/cart" id="cart-icon-bubble" class="header__icon">${iconSection(0).replace(/^<div[^>]*>|<\/div>$/g, '')}</a></header>
 <cart-drawer class="drawer is-empty"><div id="CartDrawer" class="cart-drawer"><div id="CartDrawer-Overlay" class="cart-drawer__overlay"></div><div class="drawer__inner" role="dialog" aria-label="Your cart">${drawerInner([])}</div></div></cart-drawer>
 <main id="main">${sectionHtml}</main>
@@ -84,10 +109,15 @@ function createStore(options = {}) {
 ${options.noDrawer ? '<script>document.querySelector("cart-drawer").remove();</script>' : ''}
 </body></html>`;
 
-  const sections = {
-    'cart-icon-bubble': () => iconSection(store.count()),
-    'cart-drawer': () => drawerSection(store.lines),
-  };
+  const sections = legacy
+    ? {
+        'header-cart': () => legacy.renderSection('header-cart', legacyGlobals()),
+        'cart-summary': () => legacy.renderSection('cart-summary', legacyGlobals()),
+      }
+    : {
+        'cart-icon-bubble': () => iconSection(store.count()),
+        'cart-drawer': () => drawerSection(store.lines),
+      };
 
   async function waitFor(name) {
     if (store.holds[name]) await store.holds[name];
@@ -100,7 +130,17 @@ ${options.noDrawer ? '<script>document.querySelector("cart-drawer").remove();</s
     store.log.push(entry);
     const json = (status, body, extra = {}) => route.fulfill({ status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body), ...extra });
 
-    if (url.pathname === '/pages/sale') return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: page() });
+    if (url.pathname === '/pages/sale') {
+      // A theme whose Liquid does not render (a section placed by a name that has no file) is a 500 the tests see, never an
+      // exception inside the route handler that would end the whole test process before it reports anything.
+      let html;
+      try {
+        html = page();
+      } catch (e) {
+        return route.fulfill({ status: 500, contentType: 'text/plain', body: `the page did not render: ${String(e.message).slice(0, 300)}` });
+      }
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+    }
     if (url.pathname.endsWith('/assets/bundle-add-to-cart.js')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(store.jsPath, 'utf8') });
 
     if (url.pathname === '/cart/add.js' && request.method() === 'POST') {

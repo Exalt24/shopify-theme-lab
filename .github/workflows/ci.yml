@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -39,6 +39,10 @@ jobs:
       - name: Bundle cart tests
         run: npm run test:cart
 
+      # The same button ported to the legacy (pre Online Store 2.0) theme in legacy-theme/, in a real Chromium.
+      - name: Legacy theme bundle cart tests
+        run: npm run test:legacy
+
       - name: Countdown mutants
         run: npm run test:mutants
 
@@ -47,6 +51,9 @@ jobs:
 
       - name: Bundle cart mutants
         run: npm run test:cart-mutants
+
+      - name: Legacy theme mutants
+        run: npm run test:legacy-mutants
 
       - name: Spec table stylesheet is up to date
         run: |

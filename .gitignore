@@ -12,7 +12,7 @@ assets/*
 !assets/section-bundle-contents.css
 !assets/sale-countdown.js
 !assets/bundle-add-to-cart.js
-config/
+/config/
 locales/*
 !locales/en.default.json
 templates/*
@@ -27,7 +27,7 @@ sections/*
 snippets/*
 !snippets/seo-breadcrumb-jsonld.liquid
 !snippets/spec-value.liquid
-layout/
+/layout/
 node_modules/
 .shopify/
 # app-cost output names the host it measured, so it is never tracked

@@ -33,8 +33,8 @@ function strftime(time, format) {
   return format.replace(/%(:z|[A-Za-z])/g, (all, key) => (key in map ? map[key] : all));
 }
 
-function lookup(key) {
-  return key.split('.').reduce((node, part) => (node == null ? node : node[part]), LOCALE);
+function lookup(key, locale = LOCALE) {
+  return key.split('.').reduce((node, part) => (node == null ? node : node[part]), locale);
 }
 
 const escapeHtml = (s) =>
@@ -59,8 +59,10 @@ const block = (name, onRender) => ({
   },
 });
 
-function makeEngine() {
-  const engine = new Liquid({ root: ROOT, extname: '.liquid', strictFilters: false, strictVariables: false });
+// options.root: the theme directory the files are read from (the legacy theme passes its own); options.locale: its en.default.json.
+function makeEngine(options = {}) {
+  const locale = options.locale || LOCALE;
+  const engine = new Liquid({ root: options.root || ROOT, extname: '.liquid', strictFilters: false, strictVariables: false });
 
   const dateFilter = engine.filters.date;
   engine.registerFilter('date', function (value, format) {
@@ -75,6 +77,8 @@ function makeEngine() {
     if (!digits || Number(digits) <= 0 || typeof rounded !== 'number') return rounded;
     return { valueOf: () => rounded, toString: () => (Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded)) };
   });
+  // Ruby's size on a Hash is its number of keys; LiquidJS's filter answers 0 for a plain object.
+  engine.registerFilter('size', (v) => (v == null ? 0 : typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).length : v.length || 0));
   engine.registerFilter('asset_url', (name) => `assets/${name}`);
   engine.registerFilter('stylesheet_tag', (url) => `<link href="${url}" rel="stylesheet" type="text/css" media="all">`);
   engine.registerFilter('money', (cents) => {
@@ -82,11 +86,13 @@ function makeEngine() {
     return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   });
   engine.registerFilter('t', (key, ...pairs) => {
-    const raw = lookup(String(key));
-    if (typeof raw !== 'string') return `Translation missing: en.${key}`;
+    let raw = lookup(String(key), locale);
     // LiquidJS passes named arguments as [name, value] pairs.
     const values = {};
     for (const p of pairs) if (Array.isArray(p)) values[p[0]] = p[1];
+    // A key with one/other forms (Timber's layout.cart.items_count) is chosen by the count argument, like Shopify does.
+    if (raw && typeof raw === 'object' && 'count' in values) raw = Number(values.count) === 1 ? raw.one : raw.other;
+    if (typeof raw !== 'string') return `Translation missing: en.${key}`;
     return escapeHtml(raw).replace(/\{\{\s*(\w+)\s*\}\}/g, (all, name) => (name in values ? escapeHtml(values[name]) : all));
   });
   engine.registerFilter('image_url', (image, ...pairs) => {
@@ -126,6 +132,7 @@ function product({ title, handle, cents, available = true, image = true, imageUr
   return {
     title, handle, url: `/products/${handle}`, available,
     featured_media: image ? { alt: title, preview_image: { src: imageUrl || `https://cdn.example.test/${handle}.jpg`, alt: title } } : null,
+    featured_image: image ? { alt: title, src: imageUrl || `https://cdn.example.test/${handle}.jpg` } : null, // what a vintage theme's Liquid reads
     selected_or_first_available_variant: variant,
     metafields: { custom: {} },
   };
