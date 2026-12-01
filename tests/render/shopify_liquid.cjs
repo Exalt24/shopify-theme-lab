@@ -121,8 +121,8 @@ function makeEngine() {
 }
 
 // ---- drops ---------------------------------------------------------------------------------------------------
-function product({ title, handle, cents, available = true, image = true, imageUrl }) {
-  const variant = { id: `${handle}-v1`, price: cents, available };
+function product({ title, handle, cents, available = true, image = true, imageUrl, variantId }) {
+  const variant = { id: variantId === undefined ? `${handle}-v1` : variantId, price: cents, available };
   return {
     title, handle, url: `/products/${handle}`, available,
     featured_media: image ? { alt: title, preview_image: { src: imageUrl || `https://cdn.example.test/${handle}.jpg`, alt: title } } : null,
@@ -131,8 +131,8 @@ function product({ title, handle, cents, available = true, image = true, imageUr
   };
 }
 
-function bundleProduct(parts, bundleCents, bundleAvailable = true) {
-  const b = product({ title: 'Rider Starter Bundle', handle: 'rider-starter-bundle', cents: bundleCents, available: bundleAvailable });
+function bundleProduct(parts, bundleCents, bundleAvailable = true, variantId) {
+  const b = product({ title: 'Rider Starter Bundle', handle: 'rider-starter-bundle', cents: bundleCents, available: bundleAvailable, variantId });
   b.metafields = { custom: { bundle_items: { value: parts } } };
   return b;
 }
@@ -154,7 +154,8 @@ function renderSection(engine, file, { settings = {}, objects = {} } = {}) {
   const defaults = schemaDefaults(file).settings;
   const merged = { ...defaults, ...settings };
   const section = { id: 'test1', index: objects.index === undefined ? 1 : objects.index, settings: merged };
-  const ctx = { section, request: { design_mode: false }, ...objects };
+  const routes = { cart_add_url: '/cart/add', cart_url: '/cart', root_url: '/' };
+  const ctx = { section, request: { design_mode: false }, routes, ...objects };
   return engine.renderFileSync(`sections/${file}`, ctx);
 }
 

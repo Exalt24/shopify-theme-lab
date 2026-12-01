@@ -80,6 +80,45 @@ check('bundle: button is disabled when the bundle variant itself is unavailable'
   assert.ok(/<button[^>]*disabled/.test(h) && h.includes('Sold out'), 'disabled and Sold out');
 });
 
+const decode = (v) => v.replace(/&#34;/g, '"').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const withButton = (b) => bundleHtml(b, { show_add_to_cart: true });
+
+check('bundle: the button sits inside <bundle-add-to-cart>, which carries the add endpoint, the cart url and the two section ids', () => {
+  const h = withButton(bundleProduct([board(), wax()], 67995, true, 4411));
+  assert.ok(/<bundle-add-to-cart[\s\S]*<form[\s\S]*<\/form>[\s\S]*<\/bundle-add-to-cart>/.test(h), 'form inside the element');
+  assert.strictEqual(attr(h, 'data-add-url'), '/cart/add.js', 'add endpoint');
+  assert.strictEqual(attr(h, 'data-sections-url'), '/cart', 'sections url');
+  assert.strictEqual(attr(h, 'data-sections'), 'cart-icon-bubble,cart-drawer', 'section ids');
+  assert.ok(h.includes('<script src="assets/bundle-add-to-cart.js" defer="defer"></script>'), 'script loaded');
+});
+
+check('bundle: the line it sends is valid JSON with the bundle variant id, quantity 1 and what the bundle includes', () => {
+  const h = withButton(bundleProduct([board(), wax()], 67995, true, 4411));
+  assert.deepStrictEqual(JSON.parse(decode(attr(h, 'data-items'))), [{ id: 4411, quantity: 1, properties: { Includes: 'The Complete Snowboard, Selling Plans Ski Wax' } }]);
+  assert.ok(h.includes('name="properties[Includes]" value="The Complete Snowboard, Selling Plans Ski Wax"'), 'the no-JavaScript form posts the same property');
+});
+
+check('bundle: a part title with quotes and markup cannot break the attribute or the JSON', () => {
+  const nasty = product({ title: 'Wax "x" </script><b onclick=1>', handle: 'wax', cents: 2495 });
+  const h = withButton(bundleProduct([board(), nasty], 67995, true, 4411));
+  const raw = attr(h, 'data-items');
+  assert.ok(raw && !raw.includes('<') && !raw.includes('"'), 'the attribute holds no raw angle bracket or quote');
+  assert.strictEqual(JSON.parse(decode(raw))[0].properties.Includes, 'The Complete Snowboard, Wax "x" </script><b onclick=1>', 'the text survives whole');
+  assert.ok(!/<b onclick/.test(h), 'no element was created from the title');
+});
+
+check('bundle: no element, script tag or message region when the button is off', () => {
+  const h = bundleHtml(bundleProduct([board(), wax()], 67995, true, 4411));
+  assert.ok(!h.includes('bundle-add-to-cart') && !h.includes('data-message'), 'nothing printed');
+});
+
+check('bundle: the message region starts hidden and is a status region, so a screen reader is told of a result', () => {
+  const h = withButton(bundleProduct([board(), wax()], 67995, true, 4411));
+  assert.ok(/<p class="bundle-contents__message" data-message role="status" hidden>/.test(h), 'hidden status paragraph');
+  assert.strictEqual(attr(h, 'data-error-text'), 'The bundle could not be added. Please try again.', 'error text');
+  assert.strictEqual(attr(h, 'data-added-text'), 'Added to your cart.', 'added text');
+});
+
 check('bundle: with no parts listed it renders nothing on the storefront and a hint in the editor', () => {
   const empty = bundleProduct([], 67995);
   const store = bundleHtml(empty);

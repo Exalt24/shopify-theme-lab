@@ -35,11 +35,18 @@ jobs:
       - name: Spec table tests
         run: npm run test:spec
 
+      # The bundle button against a stand-in storefront, in a real Chromium.
+      - name: Bundle cart tests
+        run: npm run test:cart
+
       - name: Countdown mutants
         run: npm run test:mutants
 
       - name: Liquid mutants
         run: npm run test:liquid-mutants
+
+      - name: Bundle cart mutants
+        run: npm run test:cart-mutants
 
       - name: Spec table stylesheet is up to date
         run: |

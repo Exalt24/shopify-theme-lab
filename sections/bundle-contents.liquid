@@ -99,23 +99,42 @@
         </dl>
 
         {%- if section.settings.show_add_to_cart -%}
-          {%- form 'product', bundle, id: section.id, class: 'bundle-contents__form' -%}
-            <input type="hidden" name="id" value="{{ bundle_variant.id }}">
-            <button
-              type="submit"
-              name="add"
-              class="button bundle-contents__button"
-              {% unless can_buy %}
-                disabled
-              {% endunless %}
-            >
-              {%- if can_buy -%}
-                {{ 'sections.bundle_contents.add_to_cart' | t }}
-              {%- else -%}
-                {{ 'sections.bundle_contents.sold_out' | t }}
-              {%- endif -%}
-            </button>
-          {%- endform -%}
+          {%- assign includes_text = items | map: 'title' | join: ', ' -%}
+          {%- assign includes_name = 'sections.bundle_contents.includes_property' | t -%}
+          {%- capture items_json -%}
+            [{ "id": {{ bundle_variant.id | json }}, "quantity": 1, "properties": { {{ includes_name | json }}: {{ includes_text | json }} } }]
+          {%- endcapture -%}
+          <bundle-add-to-cart
+            class="bundle-contents__cart"
+            data-add-url="{{ routes.cart_add_url }}.js"
+            data-sections-url="{{ routes.cart_url }}"
+            data-sections="cart-icon-bubble,cart-drawer"
+            data-items="{{ items_json | strip | escape }}"
+            data-added-text="{{ 'sections.bundle_contents.added' | t | escape }}"
+            data-error-text="{{ 'sections.bundle_contents.add_error' | t | escape }}"
+            data-refresh-error-text="{{ 'sections.bundle_contents.refresh_error' | t | escape }}"
+          >
+            {%- form 'product', bundle, id: section.id, class: 'bundle-contents__form' -%}
+              <input type="hidden" name="id" value="{{ bundle_variant.id }}">
+              <input type="hidden" name="properties[{{ includes_name | escape }}]" value="{{ includes_text | escape }}">
+              <button
+                type="submit"
+                name="add"
+                class="button bundle-contents__button"
+                {% unless can_buy %}
+                  disabled
+                {% endunless %}
+              >
+                {%- if can_buy -%}
+                  {{ 'sections.bundle_contents.add_to_cart' | t }}
+                {%- else -%}
+                  {{ 'sections.bundle_contents.sold_out' | t }}
+                {%- endif -%}
+              </button>
+            {%- endform -%}
+            <p class="bundle-contents__message" data-message role="status" hidden></p>
+          </bundle-add-to-cart>
+          <script src="{{ 'bundle-add-to-cart.js' | asset_url }}" defer="defer"></script>
         {%- endif -%}
       </div>
     </div>

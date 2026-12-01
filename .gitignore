@@ -11,6 +11,7 @@ assets/*
 !assets/section-sale-event-hero.css
 !assets/section-bundle-contents.css
 !assets/sale-countdown.js
+!assets/bundle-add-to-cart.js
 config/
 locales/*
 !locales/en.default.json

@@ -8,7 +8,7 @@
 
 Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open.
 
-Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 20 of 20 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 16 of 16 (runs on 2026-10-12, table in [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)).
+Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 (countdown and spec table runs on 2026-10-12, Liquid run on 2026-12-01, table in [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)).
 
 Store: `dac-dev-store.myshopify.com` (development store, password-protected).
 
@@ -40,6 +40,12 @@ into editable Online Store 2.0 pieces, and a list of what had to change and why 
 
 The sections take their colours from the theme's colour schemes and end the countdown at one absolute instant. They handle a re-render through a custom element. They keep the bundle as its own product with its own price. The full behaviour list with the trade-offs is in [docs/sale-sections.md](docs/sale-sections.md).
 
+## New: the bundle button adds without a page reload (December 2026)
+
+The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element written like `sale-countdown.js`. It sends one `POST /cart/add.js` with a JSON `items` body (the bundle line, with a property listing what it includes), which is Shopify's AJAX Cart API. A 422 (sold out, or all of the stock already in the cart) is shown next to the button. After a successful add it sends `GET /cart?sections=cart-icon-bubble,cart-drawer`, which is the Section Rendering API, parses the returned HTML and replaces only the header cart count and the cart drawer's inner panel.
+
+It locks the button while the add is in flight, aborts an older refresh when a newer one starts, and removes its listener and aborts its request when the theme editor removes it. Without JavaScript the form still posts to `/cart/add`. Running it on the development store found two things the stand-in had hidden: `/cart?sections=` answers with the cart's own JSON when the request asks for JSON, and a 422 from `/cart/add.js` can still be a partial add, so the cart is redrawn after a refused add too. Both are fixed and each has a test. The behaviour list, how it was tested and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+
 ## What is in here
 
 | Piece | What it does | Reference |
@@ -51,6 +57,7 @@ The sections take their colours from the theme's colour schemes and end the coun
 
 Reference pages:
 
+- [docs/bundle-cart-api.md](docs/bundle-cart-api.md): the bundle button's AJAX Cart API add and Section Rendering API refresh, how it was tested and what was not
 - [docs/sale-sections.md](docs/sale-sections.md): what the sale sections do, the check table and what the Liquid tests are and are not
 - [docs/storefront-and-preview.md](docs/storefront-and-preview.md): the check on the real storefront and theme editor, and the static preview build
 - [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md): which stock Dawn files are tracked and how to use the sections in your own theme
@@ -64,7 +71,7 @@ Reference pages:
 
 ## Architecture
 
-The repo is an overlay on Shopify's stock Dawn theme. Most stock files are git-ignored on purpose (see `.gitignore`). The sale sections are two Liquid sections (`sections/sale-event-hero.liquid`, `sections/bundle-contents.liquid`) with one CSS file each, one script (`assets/sale-countdown.js`, a `<sale-countdown>` custom element) and two templates. `scripts/seed_sale_demo.py` seeds the dev store. `tests/` holds the Chromium and LiquidJS suites, `perf/` the measurement scripts and `preview/` the static copy. The tracked stock or edited files and the copy list are in [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md).
+The repo is an overlay on Shopify's stock Dawn theme. Most stock files are git-ignored on purpose (see `.gitignore`). The sale sections are two Liquid sections (`sections/sale-event-hero.liquid`, `sections/bundle-contents.liquid`) with one CSS file each, two scripts (`assets/sale-countdown.js`, a `<sale-countdown>` custom element, and `assets/bundle-add-to-cart.js`, a `<bundle-add-to-cart>` one) and two templates. `scripts/seed_sale_demo.py` seeds the dev store. `tests/` holds the Chromium and LiquidJS suites, `perf/` the measurement scripts and `preview/` the static copy. The tracked stock or edited files and the copy list are in [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md).
 
 ## Run it
 
@@ -91,6 +98,8 @@ npm run test:mutants
 npm run test:liquid
 npm run test:liquid-mutants
 npm run test:spec
+npm run test:cart
+npm run test:cart-mutants
 ```
 
 The tests need Playwright (`npm install`, then `npx playwright install chromium`). Figures from runs on 2026-10-12:
@@ -100,8 +109,12 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `shopify theme check --output json`, filtered to the sale sections' own files | 0 offenses |
 | `node tests/countdown.test.cjs`: Chromium with a controlled clock | 22 of 22 |
 | `node tests/countdown_mutants.cjs`: planted defects | 15 of 15 caught |
-| `node tests/liquid.test.cjs`: the real section Liquid executed through LiquidJS with Shopify's objects stubbed | 20 of 20 |
-| `node tests/liquid_mutants.cjs`: planted defects in the Liquid | 16 of 16 caught |
+| `node tests/liquid.test.cjs`: the real section Liquid executed through LiquidJS with Shopify's objects stubbed | 25 of 25 (20 on 2026-10-12, 5 added 2026-12-01 for the bundle button's attributes) |
+| `node tests/liquid_mutants.cjs`: planted defects in the Liquid | 23 of 23 caught (16 on 2026-10-12, 7 added 2026-12-01) |
+| `node tests/bundle_cart.test.cjs` (`npm run test:cart`): the real section and script in Chromium against a stand-in storefront (2026-12-01) | 24 of 24 |
+| `node tests/bundle_cart_mutants.cjs` (`npm run test:cart-mutants`): planted defects in the script and the Liquid (2026-12-01) | 25 of 25 caught |
+| `node tests/live_bundle_cart.cjs`: the same flows in Edge against the development store, not in CI because it needs the storefront password and an Admin token (2026-12-01) | 9 of 9 |
+| `node tests/live_mutants.cjs`: four planted defects served to the live page | 4 of 4 caught |
 | `node tests/spec_table.test.cjs` (`npm run test:spec`): the older spec table through LiquidJS | 7 of 7 |
 
 [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [docs/verification.md](docs/verification.md).

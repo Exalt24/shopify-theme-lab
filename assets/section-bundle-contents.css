@@ -141,3 +141,26 @@
   text-align: center;
   opacity: 0.75;
 }
+
+.bundle-contents__cart {
+  display: block;
+}
+
+.bundle-contents__button[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.bundle-contents__message {
+  margin: 1.2rem 0 0;
+  font-size: 1.4rem;
+}
+
+.bundle-contents__message[hidden] {
+  display: none;
+}
+
+/* The error is told in words and a bold weight, so it never rests on colour alone. */
+.bundle-contents__message[data-state='error'] {
+  font-weight: 700;
+}

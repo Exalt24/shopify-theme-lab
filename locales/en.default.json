@@ -281,6 +281,10 @@
       "includes": "What is in the bundle",
       "add_to_cart": "Add bundle to cart",
       "sold_out": "Sold out",
+      "includes_property": "Includes",
+      "added": "Added to your cart.",
+      "add_error": "The bundle could not be added. Please try again.",
+      "refresh_error": "Added to your cart, but the cart could not be refreshed here. Reload the page to see it.",
       "empty_hint": "Add products to the bundle_items metafield on this product to list what the bundle contains."
     },
     "header": {
