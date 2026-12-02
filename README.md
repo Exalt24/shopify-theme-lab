@@ -6,7 +6,7 @@
 
 *The sale hero and bundle block rendered from the real Liquid files: a countdown to one absolute time, then the saving worked out from the actual prices.*
 
-Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four funnel page types, an A/B test harness written in the theme and a split test in Convert.
+Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four funnel page types, an A/B test harness in the theme and a split test in Convert Experiences.
 
 Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 ([docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)). The funnel pages pass 43 of 43 and catch 80 of 80 planted defects, the A/B harness 29 of 29 and 25 of 25, and the analysis script 17 of 17 and 18 of 18 (2026-12-01). Read back from an unpublished theme on the development store, the funnel pages passed 18 of 18 checks.
 
@@ -55,9 +55,9 @@ The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` 
 
 `assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. The harness is its own code and is not connected to any testing product; no lift was measured: [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
-## New: a split test in Convert on the development store (December 2026)
+## New: a split test in Convert on the development store
 
-Convert Experiences (a 15 day free trial) is set up for the development store. `scripts/convert_snippet.py` adds its tracking snippet to the unpublished theme `funnel-pages-demo` only, and one split test runs on the advertorial page: the original against a variation whose add to cart button says "Get this board", 50/50, with a click goal on the button. The variation is written in Convert's code editor, since its visual editor cannot load a password protected storefront. Scripted visits got both variants, and the views and the click goal showed in Convert's live log. A development store has no traffic, so there is no result and no lift: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
+Convert Experiences (a 15 day free trial) is set up for the development store. `scripts/convert_snippet.py` adds its tracking snippet through the Shopify Admin API to the unpublished theme `funnel-pages-demo` only, and one split test runs on the advertorial page: the original against a variation whose add to cart button says "Get this board", 50/50, with a click goal on the button. The variation is written in Convert's code editor, since its visual editor cannot load a password protected storefront. Scripted visits got both variants, and the views and the click goal showed in Convert's live log. The store has no traffic, so no result or lift: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
 
 ## What is in here
 
