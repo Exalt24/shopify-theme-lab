@@ -2,7 +2,7 @@
 
 *Reference for the split test element, its events and the offline analysis script. The overview is in the [README](../README.md); the pages it can split are in [funnel-pages.md](funnel-pages.md).*
 
-This is a small test harness written in the theme itself: it places visitors into a variant, shows the variant without a flash of the other one, pushes exposure and conversion events to `dataLayer`, and an offline script turns the counts into a verdict. It is not an A/B testing product and is not connected to any: nothing here is Intelligems, Shoplift, VWO or Convert, and nothing was measured against them.
+This is a small test harness written in the theme itself: it places visitors into a variant, shows the variant without a flash of the other one, pushes exposure and conversion events to `dataLayer`, and an offline script turns the counts into a verdict. It is not an A/B testing product and is not connected to one. A split test in a testing product (Convert) was run separately on the same development store and is described in [ab-tool-and-builder.md](ab-tool-and-builder.md); nothing was measured against the harness.
 
 | Piece | File |
 |---|---|

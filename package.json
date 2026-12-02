@@ -18,6 +18,8 @@
     "test:ab-mutants": "node tests/ab_mutants.cjs",
     "test:ab-analysis": "node tests/ab_analysis.test.cjs",
     "test:ab-analysis-mutants": "node tests/ab_analysis_mutants.cjs",
+    "test:convert": "node tests/convert_snippet.test.cjs",
+    "test:convert-mutants": "node tests/convert_snippet_mutants.cjs",
     "check:theme": "node scripts/theme_check_root.cjs",
     "preview": "node tests/render/build_preview.cjs && node tests/render/shoot.cjs",
     "css": "sass styles/spec-table.scss assets/spec-table.css --style=compressed --no-source-map",

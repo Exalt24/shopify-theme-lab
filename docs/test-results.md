@@ -28,5 +28,7 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `node tests/ab_analysis_mutants.cjs` (`npm run test:ab-analysis-mutants`): planted defects in the analysis script (2026-12-01) | 18 of 18 caught |
 | `node scripts/theme_check_root.cjs` (`npm run check:theme`): `shopify theme check` on the root theme in a scratch copy (2026-12-01) | 0 offenses in the funnel files; 1275 in the whole theme, 1260 of them `MatchingTranslations` |
 | `node tests/live_funnel_readback.cjs`: the funnel pages read back over HTTP from the unpublished theme `funnel-pages-demo` on the development store, not in CI because it needs the storefront password (2026-12-01, [run file](docs/test-runs/funnel-live-readback.json)) | 18 of 18 |
+| `node tests/convert_snippet.test.cjs` (`npm run test:convert`): the Convert snippet installer against a stand-in Admin API server (2026-12-02) | 6 of 6 |
+| `node tests/convert_snippet_mutants.cjs` (`npm run test:convert-mutants`): planted defects in the installer (2026-12-02) | 9 of 9 caught |
 
 [sale-sections.md](sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [verification.md](verification.md).

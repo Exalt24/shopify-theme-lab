@@ -6,17 +6,13 @@
 
 *The sale hero and bundle block rendered from the real Liquid files: a countdown to one absolute time, then the saving worked out from the actual prices.*
 
-Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four direct response funnel page types and an A/B test harness written in the theme itself.
+Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four funnel page types, an A/B test harness written in the theme and a split test in Convert.
 
-Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 (countdown and spec table runs on 2026-10-12, Liquid run on 2026-12-01, table in [docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)). The funnel pages pass 43 of 43 and catch 80 of 80 planted defects, the A/B harness 29 of 29 and 25 of 25, and the analysis script 17 of 17 and 18 of 18 (2026-12-01). Read back from an unpublished theme on the development store, the funnel pages passed 18 of 18 checks.
+Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 ([docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)). The funnel pages pass 43 of 43 and catch 80 of 80 planted defects, the A/B harness 29 of 29 and 25 of 25, and the analysis script 17 of 17 and 18 of 18 (2026-12-01). Read back from an unpublished theme on the development store, the funnel pages passed 18 of 18 checks.
 
-Store: `dac-dev-store.myshopify.com` (development store, password-protected).
+Store: `dac-dev-store.myshopify.com` (development store, password-protected). Checked with Shopify's `theme check` and pushed with the Shopify CLI. The stock theme has its own offenses ([docs/verification.md](docs/verification.md)).
 
-It was checked with Shopify's own `theme check` (default configuration) and pushed with the Shopify CLI. The stock theme has its own offenses, and the older breadcrumb snippet reports one (details in [docs/verification.md](docs/verification.md)).
-
-Static copy of the sale sections that you can open without the store password: https://sale-sections-preview.pages.dev/
-
-The page Claude wrote is at `/source` there.
+Static copy of the sale sections that you can open without the store password: https://sale-sections-preview.pages.dev/ (the page Claude wrote is at `/source` there).
 
 ## What it is and why
 
@@ -30,17 +26,17 @@ This repo holds those additions as Online Store 2.0 pieces that read the theme's
 baked in, and a script that runs on `DOMContentLoaded`. It cannot be pasted into a theme. This repo holds its conversion
 into editable Online Store 2.0 pieces, and a list of what had to change and why ([`docs/CONVERSION.md`](docs/CONVERSION.md)).
 
-The pieces: `sections/sale-event-hero.liquid` (a hero with a countdown, editable in the theme editor), `sections/bundle-contents.liquid` (a bundle block that works the saving out from the real prices), a sale landing page and a sale collection template, `DESIGN.md` (design intent and the colour and token mapping) and `scripts/seed_sale_demo.py` (dev store data, with a discount that ends when the countdown does).
+The pieces: `sections/sale-event-hero.liquid` (a hero with a countdown), `sections/bundle-contents.liquid` (a bundle block that works the saving out from the real prices), a sale landing page and collection template, `DESIGN.md` and `scripts/seed_sale_demo.py` (dev store data, with a discount that ends when the countdown does).
 
-The sections take their colours from the theme's colour schemes and end the countdown at one absolute instant. They handle a re-render through a custom element. They keep the bundle as its own product with its own price. The full behaviour list with the trade-offs is in [docs/sale-sections.md](docs/sale-sections.md).
+The sections take their colours from the theme's colour schemes, end the countdown at one absolute instant and keep the bundle as its own product with its own price. The behaviour list with the trade-offs is in [docs/sale-sections.md](docs/sale-sections.md).
 
 ## New: the bundle button adds without a page reload (December 2026)
 
-The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element written like `sale-countdown.js`. It sends one `POST /cart/add.js` with a JSON `items` body, which is Shopify's AJAX Cart API, and shows a 422 next to the button. After a successful add it sends `GET /cart?sections=cart-icon-bubble,cart-drawer`, which is the Section Rendering API, and replaces only the header cart count and the cart drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. Running it on the development store found two things the stand-in had hidden (a JSON `Accept` header gets the cart back instead of the sections, and a 422 can still be a partial add), both fixed and tested. The behaviour list and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then sends `GET /cart?sections=cart-icon-bubble,cart-drawer` (the Section Rendering API) and replaces only the header cart count and the drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. The behaviour list and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
 
 ## New: the bundle block ported to a legacy theme (December 2026)
 
-`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, `templates/page.sale-landing.liquid` places the sections with `{% section %}`, and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer, which Timber builds in the browser. The script changed only in its table of section targets (and carries the `cart:added` event the funnel pages added to the Dawn copy).
+`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, the sections are placed with `{% section %}` and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer.
 
 The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do and what was not tested are in [docs/legacy-theme.md](docs/legacy-theme.md).
 
@@ -53,11 +49,15 @@ Four direct response page types are now Online Store 2.0 sections with typed set
 - **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product, a sold out product is never picked and a score of zero is no match. The result adds to the cart.
 - **Upsell** (`sections/funnel-upsell.liquid`): one related product added with `POST /cart/add.js`, then the header count and the cart drawer are redrawn with the Section Rendering API, like the bundle button.
 
-The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Nobody clicked through them on the store, and there is no traffic, so there is no conversion result: [docs/funnel-pages.md](docs/funnel-pages.md).
+The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. There is no traffic, so there is no conversion result: [docs/funnel-pages.md](docs/funnel-pages.md).
 
 ## New: an A/B test harness in the theme (December 2026)
 
-`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. This is not Intelligems, Shoplift, VWO or Convert, nothing here is connected to one and no lift was measured: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. The harness is its own code and is not connected to any testing product; no lift was measured: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+
+## New: a split test in Convert on the development store (December 2026)
+
+Convert Experiences (a 15 day free trial) is set up for the development store. `scripts/convert_snippet.py` adds its tracking snippet to the unpublished theme `funnel-pages-demo` only, and one split test runs on the advertorial page: the original against a variation whose add to cart button says "Get this board", 50/50, with a click goal on the button. The variation is written in Convert's code editor, since its visual editor cannot load a password protected storefront. Scripted visits got both variants, and the views and the click goal showed in Convert's live log. A development store has no traffic, so there is no result and no lift: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
 
 ## What is in here
 
@@ -72,6 +72,7 @@ Reference pages:
 
 - [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
 - [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
+- [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md): the Convert split test, the tools that refused and the screenshots
 - [docs/test-results.md](docs/test-results.md): every suite with its latest count and date
 
 - [docs/bundle-cart-api.md](docs/bundle-cart-api.md): the bundle button's AJAX Cart API add and Section Rendering API refresh, how it was tested and what was not
