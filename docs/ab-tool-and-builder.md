@@ -1,6 +1,6 @@
 # A testing product and a page builder on the development store
 
-*Run on 2026-12-02 against `dac-dev-store.myshopify.com`. One testing product (Convert Experiences) was set up and ran a split test on an unpublished theme. No page builder was installed: Shopify blocked every third party app install on this store. The overview is in the [README](../README.md); the in-theme harness is in [ab-test-harness.md](ab-test-harness.md).*
+*Run on 2026-12-02 against `dac-dev-store.myshopify.com`. One testing product (Convert Experiences) was set up and ran a split test on an unpublished theme. A page builder (GemPages, free plan) was installed after the store owner completed Shopify's identity check, and one landing page was built and saved in it. The overview is in the [README](../README.md); the in-theme harness is in [ab-test-harness.md](ab-test-harness.md).*
 
 Platform terms, in one line: Convert's terms and privacy policy were accepted for the store owner's own trial account, on the owner's own development store, for testing and portfolio use.
 
@@ -9,9 +9,9 @@ Platform terms, in one line: Convert's terms and privacy policy were accepted fo
 | Tool | Result | Evidence |
 |---|---|---|
 | Convert Experiences (15 day free trial, no card) | Done: project, tracking snippet on an unpublished theme, one 50/50 split test, one click goal, scripted visits | screenshots 05 to 12 |
-| Shoplift (Shopify app, listed "From $99/month, free trial available") | Blocked: the install page asks for the store owner's identity check first | screenshots 01, 02 |
+| Shoplift (Shopify app, listed "From $99/month, free trial available") | Blocked when tried: the install page asked for the store owner's identity check first. Not retried afterwards | screenshots 01, 02 |
 | VWO (30 day free trial, no card) | Blocked at sign-up: the form refuses a gmail.com address as "not a business domain" | screenshot 04 |
-| GemPages (page builder, free plan) | Blocked: same identity check as Shoplift | screenshot 03 |
+| GemPages (page builder, free plan) | Blocked at first by the identity check (screenshot 03); installed from the Shopify App Store once the owner had completed it. One landing page built and saved, not published | screenshots 03, 13 |
 | Replo, Shogun | Not tried: they are Shopify apps and the check is on the store, not on one app | none |
 
 ## What ran in Convert
@@ -37,8 +37,18 @@ Screenshots (small PNGs in [ab-tool-and-builder/](ab-tool-and-builder/), the one
 | `11-convert-report-17-qa-visits.png` | 17 tested users, 0 conversions in the summary |
 | `12-convert-live-logs.png` | views per variation and conversions in the live log |
 
+## What was built in GemPages
+
+- **Install**: GemPages Landing Page Builder, the free plan, from the Shopify App Store, on the development store.
+- **The page**: a Landing Page created in the GemPages 7 editor from a blank page. A Hero Section was added from GemPages' own section library, and its headline was edited to "Flash sale: 20% off the starter kit". The editor showed "Page saved successfully". The rest of the hero (the star rating line, the body text, the button and the guarantee line) is the library section's own placeholder text and was left as it came.
+- **Not published**: the free plan allows one published page, and this page was only saved. No theme file was edited by hand for it.
+- **What it shows**: the page builder route to the same kind of page as the native sections in [funnel-pages.md](funnel-pages.md): a section dropped from a library and edited in a visual editor, with no Liquid written.
+
+Screenshot (the editor after the save, no email address or store admin address in the frame): `13-gempages-editor-hero-section-saved.png`.
+
 ## What was not run
 
+- GemPages: only the free plan was used, one page was saved and none was published. Its output was not compared with the native sections for weight, speed or editing effort, so nothing is claimed on that. Its other features (templates, theme sections, the paid plans, other page types) were not used.
 - No traffic and no result. The store is a development store behind a password and the Convert tag is only on an unpublished theme, so the only visitors were the scripted ones above. There is no conversion rate, no lift, no significance and no sample size reached; reading Convert's statistics engine on 17 test visits would mean nothing.
 - The visual editor, split URL tests, multivariate, personalisation, price testing and the Shopify integration were not used.
 - Convert's events were not connected to Google Analytics or Google Tag Manager.
@@ -46,11 +56,11 @@ Screenshots (small PNGs in [ab-tool-and-builder/](ab-tool-and-builder/), the one
 - The in-theme harness `<ab-test>` and Convert are separate: the experiment on the advertorial page is Convert's, and the harness's own `advertorial-cta-copy` split sits further down the same page on a different element.
 - The trial lasts 15 days from 2026-12-02. After that the experience stops serving.
 
-## Why the Shopify apps did not install
+## Why the Shopify apps first did not install
 
-On the Install page for Shoplift and for GemPages Shopify showed the same red banner, "Identity verification required: To install third party apps on a development store, you or the owner of the organization that owns the store needs to verify their identity", with the Install button disabled. The Verify identity button opens a Stripe screen that asks for a photo of a valid photo ID and a selfie with biometric matching. That is a personal check only the account owner can complete, so it was closed without continuing and nothing was entered. No app was installed and no store setting changed.
+On the Install page for Shoplift and for GemPages Shopify showed the same red banner, "Identity verification required: To install third party apps on a development store, you or the owner of the organization that owns the store needs to verify their identity", with the Install button disabled. The Verify identity button opens a Stripe screen that asks for a photo of a valid photo ID and a selfie with biometric matching. That is a personal check only the account owner can complete, so it was first closed without continuing. The owner then completed it himself, which unlocked GemPages (installed, above). Shoplift was not tried again, and Replo, Shogun and Intelligems were not used.
 
-What that leaves open: a page builder (GemPages, Replo or Shogun) was not used, so nothing is claimed about one here, including how a builder's output weight, editing and performance compare with native sections. For a later comparison the native side of the advertorial is: `sections/funnel-advertorial.liquid` 8,816 bytes, its stylesheet 3,516 bytes and the shared funnel stylesheet 731 bytes. Shoplift and Intelligems were not used either.
+For a later comparison of a builder against native sections, the native side of the advertorial is: `sections/funnel-advertorial.liquid` 8,816 bytes, its stylesheet 3,516 bytes and the shared funnel stylesheet 731 bytes.
 
 ## Settings changed, and the old values
 
@@ -60,7 +70,7 @@ What that leaves open: a page builder (GemPages, Replo or Shogun) was not used, 
 | Same theme | new file `snippets/convert-tracking.liquid` | did not exist |
 | Convert | new account, project, experience, goal | none existed |
 | Shopify account | the passkey prompt after sign-in was dismissed with "Remind me next time" | the prompt had not been answered |
-| Store | nothing else: no app installed, no product, price, stock or live theme change. The scripted click put one item in a browser session cart; no order was created | |
+| Store | GemPages (free plan) installed from the App Store, and one unpublished landing page saved in it. Nothing else changed by hand: no product, price, stock or live theme edit. The scripted click put one item in a browser session cart; no order was created | no app of this kind was installed |
 
 `python scripts/convert_snippet.py --theme 191664881885 remove` takes the line and the snippet out again.
 
