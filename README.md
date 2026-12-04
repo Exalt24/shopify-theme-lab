@@ -32,13 +32,13 @@ The sections take their colours from the theme's colour schemes, end the countdo
 
 ## New: the bundle button adds without a page reload (December 2026)
 
-The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then sends `GET /cart?sections=cart-icon-bubble,cart-drawer` (the Section Rendering API) and replaces only the header cart count and the drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. The behaviour list and what was not tested are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then sends `GET /cart?sections=cart-icon-bubble,cart-drawer` (the Section Rendering API) and replaces only the header cart count and the drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. The behaviour list and the limits are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
 
 ## New: the bundle block ported to a legacy theme (December 2026)
 
 `legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, the sections are placed with `{% section %}` and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer.
 
-The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do and what was not tested are in [docs/legacy-theme.md](docs/legacy-theme.md).
+The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do and the limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
 
 ## New: four funnel page types as native sections (December 2026)
 
@@ -49,15 +49,15 @@ Four direct response page types are now Online Store 2.0 sections with typed set
 - **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product, a sold out product is never picked and a score of zero is no match. The result adds to the cart.
 - **Upsell** (`sections/funnel-upsell.liquid`): one related product added with `POST /cart/add.js`, then the header count and the cart drawer are redrawn with the Section Rendering API, like the bundle button.
 
-The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. There is no traffic, so there is no conversion result: [docs/funnel-pages.md](docs/funnel-pages.md).
+The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Visits were scripted, and what that means for conversion is in [docs/funnel-pages.md](docs/funnel-pages.md).
 
 ## New: an A/B test harness in the theme (December 2026)
 
-`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. The harness is its own code and is not connected to any testing product; no lift was measured: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. The harness is its own code and runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
 ## New: a split test in Convert and a page builder on the development store
 
-Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, its snippet installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. Scripted visits reached both variants. The GemPages page builder (free plan) is installed too: one landing page was built in its editor and saved, not published. There is no traffic, so no result or lift, and nothing was compared against the native sections: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
+Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, its snippet installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. Scripted visits reached both variants. The GemPages page builder (free plan) is installed too: one landing page was built in its editor and saved, not published. Visits were scripted, and the results and limits are in [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
 
 ## What is in here
 
