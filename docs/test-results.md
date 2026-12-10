@@ -30,5 +30,7 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `node tests/live_funnel_readback.cjs`: the funnel pages read back over HTTP from the unpublished theme `funnel-pages-demo` on the development store, not in CI because it needs the storefront password (2026-12-01, [run file](docs/test-runs/funnel-live-readback.json)) | 18 of 18 |
 | `node tests/convert_snippet.test.cjs` (`npm run test:convert`): the Convert snippet installer against a stand-in Admin API server (2026-12-02) | 6 of 6 |
 | `node tests/convert_snippet_mutants.cjs` (`npm run test:convert-mutants`): planted defects in the installer (2026-12-02) | 9 of 9 caught |
+| `node tests/clarity_snippet.test.cjs`: the Clarity snippet installer against a stand-in Admin API server (2026-12-11) | 7 of 7 |
+| `node tests/clarity_snippet_mutants.cjs`: planted defects in the Clarity installer (2026-12-11) | 11 of 11 caught |
 
 [sale-sections.md](sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [verification.md](verification.md).

@@ -73,6 +73,7 @@ Reference pages:
 - [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
 - [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
 - [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md): the Convert split test, the GemPages page and the screenshots
+- [docs/behavior-analytics.md](docs/behavior-analytics.md): Clarity tag
 - [docs/test-results.md](docs/test-results.md): every suite with its latest count and date
 
 - [docs/bundle-cart-api.md](docs/bundle-cart-api.md): the bundle button's AJAX Cart API add and Section Rendering API refresh, how it was tested and what was not

@@ -16,6 +16,6 @@ This is a review of design choices that are known to affect whether a visitor bu
 
 ## What was not done
 
-- No A/B test was run, and there is no heatmap or session recording tool, no analytics funnel and no real traffic: the store is a development store. The theme does have an A/B test element and an analysis script ([ab-test-harness.md](ab-test-harness.md)), and funnel page types ([funnel-pages.md](funnel-pages.md)), but nothing has been split or measured on visitors.
+- No A/B test was run and there is no analytics funnel or real traffic (Clarity heatmaps and recordings are installed on an unpublished theme, see [behavior-analytics.md](behavior-analytics.md), but only an automated browser visited it): the store is a development store. The theme does have an A/B test element and an analysis script ([ab-test-harness.md](ab-test-harness.md)), and funnel page types ([funnel-pages.md](funnel-pages.md)), but nothing has been split or measured on visitors.
 - The urgency and saving blocks follow common practice. How much each one moves orders for a given store has to be tested on that store.
 - Post purchase offers, checkout changes and email or SMS flows are not part of this repo.
