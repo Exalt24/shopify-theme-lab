@@ -110,3 +110,10 @@ jobs:
 
       - name: Convert snippet installer mutants
         run: npm run test:convert-mutants
+
+      # The shipping rates script against a stand-in Admin GraphQL server (python is on the runner).
+      - name: Shipping rates script tests
+        run: npm run test:shipping
+
+      - name: Shipping rates script mutants
+        run: npm run test:shipping-mutants

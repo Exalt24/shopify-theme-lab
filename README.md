@@ -31,11 +31,11 @@ The sections take their colours from the theme's colour schemes, end the countdo
 
 ## New: the bundle button adds without a page reload (December 2026)
 
-The bundle block's add to cart button used to post a form, which reloads the page. `assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then sends `GET /cart?sections=cart-icon-bubble,cart-drawer` (the Section Rendering API) and replaces only the header cart count and the drawer's inner panel. Without JavaScript the form still posts to `/cart/add`. The behaviour list and the limits are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+`assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then redraws only the header cart count and the drawer with the Section Rendering API. Without JavaScript the form still posts to `/cart/add`. The behaviour list and the limits are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
 
 ## New: the bundle block ported to a legacy theme (December 2026)
 
-`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, the sections are placed with `{% section %}` and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer.
+`legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way, with `.liquid` templates, `{% section %}` placement and settings in `config/settings_data.json`.
 
 The tests pass 29 of 29 and catch 37 of 37 planted defects, and the pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge. What changed and the limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
 
@@ -45,14 +45,14 @@ Four direct response page types are now Online Store 2.0 sections with typed set
 
 - **Advertorial** (`sections/funnel-advertorial.liquid`): a long form article at a reading width, a disclosure label and a product bar that sticks to the bottom of the screen without a script.
 - **Listicle** (`sections/funnel-listicle.liquid`): numbered reasons that count up or down, ending on a product button.
-- **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product, a sold out product is never picked and a score of zero is no match. The result adds to the cart.
+- **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product and a sold out product is never picked.
 - **Upsell** (`sections/funnel-upsell.liquid`): one related product added with `POST /cart/add.js`, then the header count and the cart drawer are redrawn with the Section Rendering API, like the bundle button.
 
 The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Visits were scripted, and what that means for conversion is in [docs/funnel-pages.md](docs/funnel-pages.md).
 
 ## New: an A/B test harness in the theme (December 2026)
 
-`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. It runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. It runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
 ## New: a split test in Convert and a page builder on the development store
 
@@ -60,7 +60,11 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 ## New: a single product landing page (December 2026)
 
-`sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving and price each worked out from the prices, an add to cart button that adds without a reload, a sticky bar that shows when that button scrolls away, a guarantee and a FAQ with FAQPage markup. It was read back from an unpublished theme on the development store with a sample product. The limits (checkout, payments and page speed were not run there) are in [docs/landing-page.md](docs/landing-page.md).
+`sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving and price each worked out from the prices, an add to cart button that adds without a reload, a sticky bar that shows when that button scrolls away, a guarantee and a FAQ. It was read back from an unpublished theme on the development store with a sample product. The limits (checkout, payments and page speed were not run there) are in [docs/landing-page.md](docs/landing-page.md).
+
+## New: shipping rates set through the Admin API (December 2026)
+
+`scripts/set_shipping.py` sets a flat rate and a free shipping rate over a subtotal threshold on the development store with `deliveryProfileUpdate`, reads them back and changes nothing on a second run: [docs/shipping-rates.md](docs/shipping-rates.md).
 
 ## What is in here
 
@@ -73,6 +77,7 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 Reference pages:
 
+- [docs/shipping-rates.md](docs/shipping-rates.md): the shipping rates script, its live run and limits
 - [docs/landing-page.md](docs/landing-page.md): the single product landing section, its tests and the live read back
 - [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
 - [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
@@ -125,6 +130,7 @@ npm run test:funnel && npm run test:funnel-mutants
 npm run test:landing && npm run test:landing-mutants
 npm run test:ab && npm run test:ab-mutants
 npm run test:ab-analysis && npm run test:ab-analysis-mutants
+npm run test:shipping && npm run test:shipping-mutants
 npm run check:theme
 ```
 

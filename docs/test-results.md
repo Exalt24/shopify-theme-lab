@@ -36,5 +36,8 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `node tests/convert_snippet_mutants.cjs` (`npm run test:convert-mutants`): planted defects in the installer (2026-12-02) | 9 of 9 caught |
 | `node tests/clarity_snippet.test.cjs`: the Clarity snippet installer against a stand-in Admin API server (2026-12-11) | 7 of 7 |
 | `node tests/clarity_snippet_mutants.cjs`: planted defects in the Clarity installer (2026-12-11) | 11 of 11 caught |
+| `node tests/set_shipping.test.cjs` (`npm run test:shipping`): the shipping rates script against a stand-in Admin GraphQL server (2026-12-13) | 17 of 17 |
+| `node tests/set_shipping_mutants.cjs` (`npm run test:shipping-mutants`): planted defects in the shipping rates script (2026-12-13) | 23 of 23 caught |
+| `python scripts/set_shipping.py --shop dac-dev-store.myshopify.com`: the two rates set on the development store, read back, then a second run that changed nothing (2026-12-13, [shipping-rates.md](shipping-rates.md)) | read back matched, second run: no change |
 
 [sale-sections.md](sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [verification.md](verification.md).
