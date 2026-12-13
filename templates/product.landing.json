@@ -1,0 +1,66 @@
+{
+  "sections": {
+    "landing": {
+      "type": "landing-product",
+      "blocks": {
+        "b1": {
+          "type": "benefit",
+          "settings": {
+            "title": "Made to be used every day",
+            "text": "Plain materials, nothing to assemble."
+          }
+        },
+        "b2": {
+          "type": "benefit",
+          "settings": {
+            "title": "Ships in one box",
+            "text": "Choose one pack or stock up."
+          }
+        },
+        "b3": {
+          "type": "benefit",
+          "settings": {
+            "title": "Easy returns",
+            "text": "Send it back if it is not right."
+          }
+        },
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>The store's shipping page lists the times for each region.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "What if it does not suit me?",
+            "answer": "<p>See the guarantee above the questions.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "q1",
+        "q2"
+      ],
+      "settings": {
+        "headline": "",
+        "subheadline": "One product, three pack sizes.",
+        "button_label": "Add to cart",
+        "show_sticky": true,
+        "guarantee_heading": "Our guarantee",
+        "guarantee_text": "Return it within 30 days for a refund.",
+        "faq_heading": "Questions",
+        "color_scheme": "background-1",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "landing"
+  ]
+}

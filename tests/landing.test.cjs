@@ -122,7 +122,8 @@ const pick = (page, title) => page.locator('.landing__pack', { hasText: title })
     const { ctx, page } = await boot(browser);
     const dupes = await page.evaluate(() => {
       const seen = {};
-      for (const e of document.querySelectorAll('[id]')) seen[e.id] = (seen[e.id] || 0) + 1;
+      // getAttribute, not .id: on a form, .id answers the input named id inside it.
+      for (const e of document.querySelectorAll('[id]')) seen[e.getAttribute('id')] = (seen[e.getAttribute('id')] || 0) + 1;
       return Object.keys(seen).filter((k) => seen[k] > 1);
     });
     eq(dupes, [], 'duplicate ids');

@@ -1,0 +1,412 @@
+{{ 'section-landing-product.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign offer = product
+  assign selected = offer.selected_or_first_available_variant
+  assign pick_count = offer.variants | size
+  assign sold_out_text = 'sections.landing_product.sold_out' | t
+  assign button_text = section.settings.button_label | default: 'Add to cart'
+  assign unit_base = 0
+  assign unit_base_count = 0
+  for variant in offer.variants
+    assign first_word = variant.option1 | split: ' ' | first
+    assign pack_count = first_word | plus: 0
+    if pack_count > 0 and variant.price > 0
+      if unit_base_count == 0 or pack_count < unit_base_count
+        assign unit_base_count = pack_count
+        assign unit_base = variant.price | divided_by: pack_count | floor
+      endif
+    endif
+  endfor
+  assign faqs = section.blocks | where: 'type', 'faq'
+  assign main_form_id = 'LandingForm-' | append: section.id
+  assign sticky_form_id = 'LandingStickyForm-' | append: section.id
+-%}
+
+{%- style -%}
+  #Landing-{{ section.id }} {
+    --landing-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --landing-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Landing-{{ section.id }} {
+      --landing-pad-top: {{ section.settings.padding_top }}px;
+      --landing-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- capture items_json -%}
+  [{ "id": {{ selected.id | json }}, "quantity": 1, "properties": { "_funnel": "landing" } }]
+{%- endcapture -%}
+
+<landing-product id="Landing-{{ section.id }}" class="landing color-{{ section.settings.color_scheme }} gradient">
+  <div class="landing__page page-width">
+    <div class="landing__top">
+      <div class="landing__media">
+        {%- if offer.featured_image != blank -%}
+          {{
+            offer.featured_image
+            | image_url: width: 1100
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '390, 750, 1100',
+              sizes: '(min-width: 750px) 50vw, 100vw',
+              alt: offer.featured_image.alt,
+              class: 'landing__hero'
+          }}
+        {%- endif -%}
+        {%- assign extra_images = offer.images | slice: 1, 3 -%}
+        {%- if extra_images.size > 0 -%}
+          <ul class="landing__thumbs" role="list">
+            {%- for image in extra_images -%}
+              <li>
+                {{
+                  image
+                  | image_url: width: 360
+                  | image_tag: loading: 'lazy', widths: '180, 360', sizes: '(min-width: 750px) 15vw, 30vw', alt: image.alt
+                }}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="landing__summary">
+        <h1 class="landing__title">{{ section.settings.headline | default: offer.title | escape }}</h1>
+        {%- if section.settings.subheadline != blank -%}
+          <p class="landing__subtitle">{{ section.settings.subheadline | escape }}</p>
+        {%- endif -%}
+
+        {%- assign benefits = section.blocks | where: 'type', 'benefit' -%}
+        {%- if benefits.size > 0 -%}
+          <ul class="landing__benefits" role="list">
+            {%- for block in benefits -%}
+              <li class="landing__benefit" {{ block.shopify_attributes }}>
+                <strong>{{ block.settings.title | escape }}</strong>
+                {%- if block.settings.text != blank -%}
+                  <span>{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="landing__buy" data-buy-box>
+          <p class="landing__price">
+            <span class="landing__price-now" data-price>{{ selected.price | money }}</span>
+            <s class="landing__price-was" data-compare{% unless selected.compare_at_price > selected.price %} hidden{% endunless %}>{% if selected.compare_at_price > selected.price %}{{ selected.compare_at_price | money }}{% endif %}</s>
+          </p>
+
+          <bundle-add-to-cart
+            class="landing__adder"
+            data-add-url="{{ routes.cart_add_url }}.js"
+            data-sections-url="{{ routes.cart_url }}"
+            data-sections="cart-icon-bubble,cart-drawer"
+            data-items="{{ items_json | strip | escape }}"
+            data-added-text="{{ 'sections.funnel.added' | t | escape }}"
+            data-error-text="{{ 'sections.funnel.add_error' | t | escape }}"
+            data-refresh-error-text="{{ 'sections.funnel.refresh_error' | t | escape }}"
+          >
+            {%- form 'product', offer, id: main_form_id, class: 'landing__form' -%}
+              {%- if pick_count > 1 -%}
+                <fieldset class="landing__packs">
+                  <legend class="landing__legend">{{ 'sections.landing_product.pack_legend' | t }}</legend>
+                  {%- for variant in offer.variants -%}
+                    {%- liquid
+                      assign first_word = variant.option1 | split: ' ' | first
+                      assign pack_count = first_word | plus: 0
+                      assign each_text = ''
+                      assign save_text = ''
+                      if pack_count > 1 and unit_base > 0
+                        assign each_money = variant.price | divided_by: pack_count | floor | money
+                        assign each_text = 'sections.landing_product.each' | t: price: each_money
+                        assign full_price = unit_base | times: pack_count
+                        assign saving = full_price | minus: variant.price
+                        if saving > 0
+                          assign save_percent = saving | times: 100 | divided_by: full_price | floor
+                          if save_percent > 0
+                            assign save_text = 'sections.landing_product.save' | t: percent: save_percent
+                          endif
+                        endif
+                      endif
+                    -%}
+                    <label class="landing__pack">
+                      <input
+                        type="radio"
+                        name="id"
+                        value="{{ variant.id }}"
+                        class="landing__pack-input"
+                        data-pack
+                        data-pack-title="{{ variant.title | escape }}"
+                        data-pack-price="{{ variant.price | money | escape }}"
+                        data-pack-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}"
+                        {% if variant.id == selected.id %}
+                          checked
+                        {% endif %}
+                        {% unless variant.available %}
+                          disabled
+                        {% endunless %}
+                      >
+                      <span class="landing__pack-box">
+                        <span class="landing__pack-title">{{ variant.title | escape }}</span>
+                        <span class="landing__pack-price">{{ variant.price | money }}</span>
+                        {%- if each_text != blank -%}
+                          <span class="landing__pack-each">{{ each_text }}</span>
+                        {%- endif -%}
+                        {%- if save_text != blank -%}
+                          <span class="landing__pack-save">{{ save_text }}</span>
+                        {%- endif -%}
+                        {%- unless variant.available -%}
+                          <span class="landing__pack-out">{{ sold_out_text }}</span>
+                        {%- endunless -%}
+                      </span>
+                    </label>
+                  {%- endfor -%}
+                </fieldset>
+              {%- else -%}
+                <input type="hidden" name="id" value="{{ selected.id }}">
+              {%- endif -%}
+              <input type="hidden" name="properties[_funnel]" value="landing">
+              <button
+                type="submit"
+                name="add"
+                class="button landing__button"
+                data-buy-button
+                {% unless selected.available %}
+                  disabled
+                {% endunless %}
+              >
+                {%- if selected.available -%}
+                  {{ button_text | escape }}
+                {%- else -%}
+                  {{ sold_out_text }}
+                {%- endif -%}
+              </button>
+            {%- endform -%}
+            <p class="landing__message" data-message role="status" hidden></p>
+          </bundle-add-to-cart>
+
+          {%- if section.settings.guarantee_text != blank -%}
+            <div class="landing__guarantee">
+              <h2 class="landing__guarantee-title">{{ section.settings.guarantee_heading | escape }}</h2>
+              <p>{{ section.settings.guarantee_text | escape }}</p>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- if faqs.size > 0 -%}
+      <div class="landing__faq">
+        <h2 class="landing__faq-title">{{ section.settings.faq_heading | escape }}</h2>
+        {%- for block in faqs -%}
+          <details class="landing__faq-item" {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.question | escape }}</summary>
+            <div class="rte">{{ block.settings.answer }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+      <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {%- for block in faqs -%}
+          {"@type":"Question","name":{{ block.settings.question | strip_html | replace: '<', '' | json }},"acceptedAnswer":{"@type":"Answer","text":{{ block.settings.answer | strip_html | replace: '<', '' | json }}}}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+        ]}
+      </script>
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_sticky -%}
+    <div class="landing__sticky" data-sticky hidden>
+      <bundle-add-to-cart
+        class="landing__sticky-adder"
+        data-add-url="{{ routes.cart_add_url }}.js"
+        data-sections-url="{{ routes.cart_url }}"
+        data-sections="cart-icon-bubble,cart-drawer"
+        data-items="{{ items_json | strip | escape }}"
+        data-added-text="{{ 'sections.funnel.added' | t | escape }}"
+        data-error-text="{{ 'sections.funnel.add_error' | t | escape }}"
+        data-refresh-error-text="{{ 'sections.funnel.refresh_error' | t | escape }}"
+      >
+        {%- form 'product', offer, id: sticky_form_id, class: 'landing__sticky-form' -%}
+          <input type="hidden" name="id" value="{{ selected.id }}" data-sticky-id>
+          <input type="hidden" name="properties[_funnel]" value="landing">
+          <p class="landing__sticky-text">
+            <span class="landing__sticky-name">{{ offer.title | escape }}</span>
+            <span class="landing__sticky-detail"><span data-sticky-pack>{{ selected.title | escape }}</span>, <span data-sticky-price>{{ selected.price | money }}</span></span>
+          </p>
+          <button
+            type="submit"
+            name="add"
+            class="button landing__sticky-button"
+            {% unless selected.available %}
+              disabled
+            {% endunless %}
+          >
+            {%- if selected.available -%}
+              {{ button_text | escape }}
+            {%- else -%}
+              {{ sold_out_text }}
+            {%- endif -%}
+          </button>
+        {%- endform -%}
+        <p class="landing__message" data-message role="status" hidden></p>
+      </bundle-add-to-cart>
+    </div>
+  {%- endif -%}
+</landing-product>
+<script src="{{ 'landing-product.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'bundle-add-to-cart.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Single product landing",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Use this section on a product template. It reads the page's own product: its variants become the pack picker (the first word of a variant's first option is the number of units, like 2 packs)."
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "info": "Leave empty to use the product title."
+    },
+    {
+      "type": "text",
+      "id": "subheadline",
+      "label": "Sub headline"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sticky",
+      "label": "Sticky add to cart bar",
+      "default": true,
+      "info": "Shown at the bottom of the screen while the main button is out of view. Needs JavaScript; without it the main button is all there is."
+    },
+    {
+      "type": "header",
+      "content": "Guarantee"
+    },
+    {
+      "type": "text",
+      "id": "guarantee_heading",
+      "label": "Guarantee heading",
+      "default": "Our guarantee"
+    },
+    {
+      "type": "textarea",
+      "id": "guarantee_text",
+      "label": "Guarantee text",
+      "info": "Only a promise the store really keeps. Leave empty to hide the block."
+    },
+    {
+      "type": "header",
+      "content": "FAQ"
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "FAQ heading",
+      "default": "Questions"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        { "value": "accent-1", "label": "t:sections.all.colors.accent_1.label" },
+        { "value": "accent-2", "label": "t:sections.all.colors.accent_2.label" },
+        { "value": "background-1", "label": "t:sections.all.colors.background_1.label" },
+        { "value": "background-2", "label": "t:sections.all.colors.background_2.label" },
+        { "value": "inverse", "label": "t:sections.all.colors.inverse.label" }
+      ],
+      "default": "background-1",
+      "label": "t:sections.all.colors.label"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Benefit",
+          "default": "A benefit in a few words"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "One line of detail"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "A question buyers ask"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>The plain answer.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Single product landing",
+      "blocks": [
+        { "type": "benefit" },
+        { "type": "benefit" },
+        { "type": "benefit" },
+        { "type": "faq" },
+        { "type": "faq" }
+      ]
+    }
+  ]
+}
+{% endschema %}

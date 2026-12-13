@@ -20,6 +20,8 @@ assets/*
 !assets/section-funnel-quiz.css
 !assets/section-funnel-shared.css
 !assets/section-funnel-upsell.css
+!assets/landing-product.js
+!assets/section-landing-product.css
 /config/
 locales/*
 !locales/en.default.json
@@ -31,6 +33,7 @@ templates/*
 !templates/page.listicle.json
 !templates/page.quiz.json
 !templates/product.upsell.json
+!templates/product.landing.json
 sections/*
 !sections/product-spec-table.liquid
 !sections/main-product.liquid
@@ -41,6 +44,7 @@ sections/*
 !sections/funnel-listicle.liquid
 !sections/funnel-quiz.liquid
 !sections/funnel-upsell.liquid
+!sections/landing-product.liquid
 snippets/*
 !snippets/seo-breadcrumb-jsonld.liquid
 !snippets/spec-value.liquid

@@ -8,7 +8,7 @@
 
 Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four funnel page types, an A/B test harness in the theme, a Convert split test and a GemPages landing page.
 
-Proof: `theme check` reports 0 offenses on the sale sections' own files. The countdown tests pass 22 of 22, the Liquid tests 25 of 25 and the spec table tests 7 of 7. The planted-defect suites catch 15 of 15 and 23 of 23 ([docs/sale-sections.md](docs/sale-sections.md#how-it-was-checked)). The bundle button's tests pass 24 of 24 and catch 25 of 25 planted defects, and the same flows pass 9 of 9 against the development store in Edge (2026-12-01, [docs/bundle-cart-api.md](docs/bundle-cart-api.md)). The funnel pages pass 43 of 43 and catch 80 of 80 planted defects, the A/B harness 29 of 29 and 25 of 25, and the analysis script 17 of 17 and 18 of 18 (2026-12-01). Read back from an unpublished theme on the development store, the funnel pages passed 18 of 18 checks.
+Proof: `theme check` reports 0 offenses on the sale sections' own files. The landing page section passes 27 of 27 and catches 53 of 53 planted defects, and its page read back from an unpublished theme on the development store passed 9 of 9. The bundle button's flows passed 9 of 9 against the store in Edge, and the funnel pages passed 18 of 18 read back. Every suite with its count and date is in [docs/test-results.md](docs/test-results.md).
 
 Store: `dac-dev-store.myshopify.com` (development store, password-protected). Checked with Shopify's `theme check` and pushed with the Shopify CLI. The stock theme has its own offenses ([docs/verification.md](docs/verification.md)).
 
@@ -18,8 +18,7 @@ Static copy of the sale sections that you can open without the store password: h
 
 A Dawn-based Shopify theme leaves gaps. The theme emits no BreadcrumbList structured data. A technical catalogue needs a specification table that adds a spec without a theme change. A sale page written outside the theme cannot be pasted into it.
 
-This repo holds those additions as Online Store 2.0 pieces that read the theme's own settings. It also holds a Lighthouse diagnosis of a public storefront that points at third-party scripts rather than image compression. The reference pages below hold the detail, the measured figures and the bugs found on the way.
-
+This repo holds those additions as Online Store 2.0 pieces that read the theme's own settings. It also holds a Lighthouse diagnosis of a public storefront that points at third-party scripts rather than image compression.
 ## New: a Claude-generated page, converted into native Shopify sections (October 2026)
 
 `design-source/winter-sale.html` is a landing page written by Claude (October 2026) as the stand-in for a design handed over. It is one HTML file with hex colours, English
@@ -38,7 +37,7 @@ The bundle block's add to cart button used to post a form, which reloads the pag
 
 `legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way. Its templates are `.liquid` files, the sections are placed with `{% section %}` and their settings are in `config/settings_data.json`. The header cart link became a section so the Section Rendering API can redraw it, and a cart summary section stands in for the drawer.
 
-The tests pass 29 of 29 and catch 37 of 37 planted defects. The pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge, and the first live run found a bug the stand-in had hidden (`item.properties.size` behaved as false on the store), now fixed and tested. What changed, what a legacy theme cannot do and the limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
+The tests pass 29 of 29 and catch 37 of 37 planted defects, and the pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge. What changed and the limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
 
 ## New: four funnel page types as native sections (December 2026)
 
@@ -53,11 +52,15 @@ The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` 
 
 ## New: an A/B test harness in the theme (December 2026)
 
-`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. Exposure and conversion events go to `dataLayer` once per page. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. The harness is its own code and runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen, so the control never flashes for a visitor in B. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. It runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
 ## New: a split test in Convert and a page builder on the development store
 
-Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, its snippet installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. Scripted visits reached both variants. The GemPages page builder (free plan) is installed too: one landing page was built in its editor and saved, not published. Visits were scripted, and the results and limits are in [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
+Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. The GemPages page builder (free plan) is installed too, with one landing page saved, not published. Visits were scripted: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
+
+## New: a single product landing page (December 2026)
+
+`sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving and price each worked out from the prices, an add to cart button that adds without a reload, a sticky bar that shows when that button scrolls away, a guarantee and a FAQ with FAQPage markup. It was read back from an unpublished theme on the development store with a sample product. The limits (checkout, payments and page speed were not run there) are in [docs/landing-page.md](docs/landing-page.md).
 
 ## What is in here
 
@@ -70,6 +73,7 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 Reference pages:
 
+- [docs/landing-page.md](docs/landing-page.md): the single product landing section, its tests and the live read back
 - [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
 - [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
 - [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md): the Convert split test, the GemPages page and the screenshots
@@ -95,8 +99,7 @@ The repo is an overlay on Shopify's stock Dawn theme. Most stock files are git-i
 
 ## Run it
 
-You need the Shopify CLI and a dev store for the push. You also need Node 20 or newer for the tests and the preview (Playwright 1.64). Node 20.19 or newer is needed for `npm run css` (Sass), and Node 22.19 or newer for `perf/audit.mjs` (Lighthouse). Python 3 is needed only for the seed script and `perf/read_report.py`.
-
+You need the Shopify CLI and a dev store for the push. You also need Node 20 or newer for the tests and the preview (Playwright 1.64). Node 20.19 or newer is needed for `npm run css` (Sass), and Node 22.19 or newer for `perf/audit.mjs` (Lighthouse).
 ```bash
 shopify theme check
 shopify theme push --unpublished
@@ -119,6 +122,7 @@ npm run test:spec
 npm run test:cart && npm run test:cart-mutants
 npm run test:legacy && npm run test:legacy-mutants
 npm run test:funnel && npm run test:funnel-mutants
+npm run test:landing && npm run test:landing-mutants
 npm run test:ab && npm run test:ab-mutants
 npm run test:ab-analysis && npm run test:ab-analysis-mutants
 npm run check:theme

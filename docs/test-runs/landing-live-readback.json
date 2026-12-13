@@ -1,0 +1,52 @@
+{
+  "store": "dac-dev-store.myshopify.com",
+  "theme": "192207749341",
+  "handle": "board-wax-pack",
+  "results": [
+    {
+      "name": "the product page answers 200 on the unpublished theme with no Liquid error and no missing translation, and prints the landing section",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "one h1 with the product title, three packs (1, 2 and 4) with numeric variant ids, the first one ticked",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the prices are the store's own, formatted by Shopify, and only the 2 pack carries a compare at price",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the saving is worked out by Shopify's own Liquid: 10 percent for 2 packs and 20 percent for 4, with the price each",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the add line points at the ticked pack with the landing source, for the main button and for the sticky bar, with the endpoints the script uses",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "guarantee, three benefits and two FAQ items are printed, the FAQ structured data parses and carries both questions",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the hero picture loads first and the section has no app and no third party script of its own",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "?variant= for the 2 pack ticks the 2 pack, and the price shown and the sticky bar follow it",
+      "passed": true,
+      "why": ""
+    },
+    {
+      "name": "the three assets the section references answer 200",
+      "passed": true,
+      "why": ""
+    }
+  ]
+}

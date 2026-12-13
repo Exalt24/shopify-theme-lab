@@ -92,6 +92,12 @@ jobs:
       - name: A/B harness tests
         run: npm run test:ab
 
+      - name: Landing page tests
+        run: npm run test:landing
+
+      - name: Landing page mutants
+        run: npm run test:landing-mutants
+
       - name: Funnel mutants
         run: npm run test:funnel-mutants
 

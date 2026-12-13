@@ -14,6 +14,8 @@
     "test:legacy-mutants": "node tests/legacy_mutants.cjs",
     "test:funnel": "node tests/funnel.test.cjs",
     "test:funnel-mutants": "node tests/funnel_mutants.cjs",
+    "test:landing": "node tests/landing.test.cjs",
+    "test:landing-mutants": "node tests/landing_mutants.cjs",
     "test:ab": "node tests/ab_harness.test.cjs",
     "test:ab-mutants": "node tests/ab_mutants.cjs",
     "test:ab-analysis": "node tests/ab_analysis.test.cjs",

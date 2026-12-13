@@ -22,6 +22,10 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `node tests/spec_table.test.cjs` (`npm run test:spec`): the older spec table through LiquidJS | 7 of 7 |
 | `node tests/funnel.test.cjs` (`npm run test:funnel`): the quiz scoring in Node, then the advertorial, listicle, quiz and upsell in Chromium against a stand-in storefront (2026-12-01) | 43 of 43 |
 | `node tests/funnel_mutants.cjs` (`npm run test:funnel-mutants`): planted defects in the quiz script, the shared add element, the sections, the snippet and the CSS (2026-12-01) | 80 of 80 caught |
+| `node tests/landing.test.cjs` (`npm run test:landing`): the single product landing section's real Liquid and script in Chromium against a stand-in storefront (2026-12-13) | 27 of 27 |
+| `node tests/landing_mutants.cjs` (`npm run test:landing-mutants`): planted defects in the landing Liquid, script, shared add element and CSS (2026-12-13) | 53 of 53 caught |
+| `node tests/live_landing_readback.cjs`: the landing page read back over HTTP from the unpublished theme `landing-product-demo` on the development store, not in CI because it needs the storefront password (2026-12-13, [run file](test-runs/landing-live-readback.json)) | 9 of 9 |
+| `node scripts/theme_check_root.cjs --own "landing"`: `shopify theme check` on the root theme in a scratch copy (2026-12-13) | 0 offenses in the landing files |
 | `node tests/ab_harness.test.cjs` (`npm run test:ab`): the A/B element and the split call to action in Chromium (2026-12-01) | 29 of 29 |
 | `node tests/ab_mutants.cjs` (`npm run test:ab-mutants`): planted defects in the element, its CSS and its Liquid (2026-12-01) | 25 of 25 caught |
 | `node tests/ab_analysis.test.cjs` (`npm run test:ab-analysis`): the analysis script against values worked out in Python (2026-12-01) | 17 of 17 |
