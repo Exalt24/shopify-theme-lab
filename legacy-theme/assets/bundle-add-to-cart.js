@@ -40,6 +40,8 @@ if (!customElements.get('bundle-add-to-cart')) {
       this.done = false;
       this.refreshing = null;
       this.onSubmit = (event) => {
+        // The section may have changed data-items since the page loaded (the landing page's pack picker does), so read it again.
+        this.items = this.readItems();
         // Items it cannot read: leave the event alone and let the form post the normal way.
         if (!this.items) return;
         event.preventDefault();
