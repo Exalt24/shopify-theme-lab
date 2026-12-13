@@ -31,13 +31,13 @@ The sections take their colours from the theme's colour schemes, end the countdo
 
 ## New: the bundle button adds without a page reload (December 2026)
 
-`assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then redraws only the header cart count and the drawer with the Section Rendering API. Without JavaScript the form still posts to `/cart/add`. The behaviour list and the limits are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
+`assets/bundle-add-to-cart.js` is a `<bundle-add-to-cart>` custom element. It sends one `POST /cart/add.js` (the AJAX Cart API), shows a 422 next to the button, then redraws only the header cart count and the drawer with the Section Rendering API. Without JavaScript the form still posts to `/cart/add`. The limits are in [docs/bundle-cart-api.md](docs/bundle-cart-api.md).
 
 ## New: the bundle block ported to a legacy theme (December 2026)
 
 `legacy-theme/` is a pre Online Store 2.0 theme: Shopify's open Timber framework at tag `v2.2.2` (MIT) with the bundle block and its button ported in the legacy way, with `.liquid` templates, `{% section %}` placement and settings in `config/settings_data.json`.
 
-The tests pass 29 of 29 and catch 37 of 37 planted defects, and the pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge. What changed and the limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
+The tests pass 29 of 29 and catch 37 of 37 planted defects, and the pushed unpublished theme `legacy-timber-demo` passed the same flows 8 of 8 in Edge. The limits are in [docs/legacy-theme.md](docs/legacy-theme.md).
 
 ## New: four funnel page types as native sections (December 2026)
 
@@ -62,7 +62,7 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 `sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving worked out from the prices, an add to cart button that adds without a reload, a sticky bar, a guarantee and a FAQ. It was read back from an unpublished theme on the development store. The limits are in [docs/landing-page.md](docs/landing-page.md).
 
-One test order (a declined card, then an approved one, flat shipping, the test gateway) went through the hosted checkout, and the store's four policies are published: [docs/checkout-test.md](docs/checkout-test.md).
+One test order (a declined card, then an approved one, flat shipping, the test gateway) went through the hosted checkout, and the store's four policies are published. One product graphic was made in Canva (free plan): [docs/checkout-test.md](docs/checkout-test.md).
 
 ## New: shipping rates set through the Admin API (December 2026)
 
