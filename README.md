@@ -6,13 +6,13 @@
 
 *The sale hero and bundle block rendered from the real Liquid files: a countdown to one absolute time, then the saving worked out from the actual prices.*
 
-Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. The additions fix gaps the stock theme leaves open, and add four funnel page types, an A/B test harness in the theme, a Convert split test and a GemPages landing page.
+Liquid additions to a Dawn-based Shopify theme on a dev store, plus a measured performance diagnosis. They fix gaps the stock theme leaves open and add four funnel page types, an A/B test harness, a Convert split test and a GemPages landing page.
 
 Proof: `theme check` reports 0 offenses on the sale sections' own files. The landing page section passes 27 of 27 and catches 53 of 53 planted defects, and its page read back from an unpublished theme on the development store passed 9 of 9. The bundle button's flows passed 9 of 9 against the store in Edge, and the funnel pages passed 18 of 18 read back. Every suite with its count and date is in [docs/test-results.md](docs/test-results.md).
 
 Store: `dac-dev-store.myshopify.com` (development store, password-protected). Checked with Shopify's `theme check` and pushed with the Shopify CLI. The stock theme has its own offenses ([docs/verification.md](docs/verification.md)).
 
-Static copy of the sale sections that you can open without the store password: https://sale-sections-preview.pages.dev/ (the page Claude wrote is at `/source` there).
+Static copy of the sale sections, no store password needed: https://sale-sections-preview.pages.dev/ (the page Claude wrote is at `/source` there).
 
 ## What it is and why
 
@@ -60,7 +60,9 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 ## New: a single product landing page (December 2026)
 
-`sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving and price each worked out from the prices, an add to cart button that adds without a reload, a sticky bar that shows when that button scrolls away, a guarantee and a FAQ. It was read back from an unpublished theme on the development store with a sample product. The limits (checkout, payments and page speed were not run there) are in [docs/landing-page.md](docs/landing-page.md).
+`sections/landing-product.liquid` is one section for a product template: a picture, headline and benefits, a pack picker built from the product's variants (1, 2 or 4 packs) with the saving worked out from the prices, an add to cart button that adds without a reload, a sticky bar, a guarantee and a FAQ. It was read back from an unpublished theme on the development store. The limits are in [docs/landing-page.md](docs/landing-page.md).
+
+One test order (a declined card, then an approved one, flat shipping, the test gateway) went through the hosted checkout, and the store's four policies are published: [docs/checkout-test.md](docs/checkout-test.md).
 
 ## New: shipping rates set through the Admin API (December 2026)
 
@@ -104,7 +106,7 @@ The repo is an overlay on Shopify's stock Dawn theme. Most stock files are git-i
 
 ## Run it
 
-You need the Shopify CLI and a dev store for the push. You also need Node 20 or newer for the tests and the preview (Playwright 1.64). Node 20.19 or newer is needed for `npm run css` (Sass), and Node 22.19 or newer for `perf/audit.mjs` (Lighthouse).
+You need the Shopify CLI and a dev store for the push, and Node 20 or newer for the tests and the preview (Playwright 1.64). Node 20.19 or newer is needed for `npm run css` (Sass), and Node 22.19 or newer for `perf/audit.mjs` (Lighthouse).
 ```bash
 shopify theme check
 shopify theme push --unpublished
@@ -141,14 +143,14 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 What comes next:
 
 - Build and save a page by hand in the editor.
-- Click through the funnel pages in a browser on the development store, and wire the A/B events into Google Tag Manager.
+- Click through the funnel pages on the development store and wire the A/B events into Google Tag Manager.
 - Take the sale through Shopify's hosted checkout page (the discount was read from a real cart).
 - Support bundle quantities beyond one part.
 - Price every variant of a multi-variant bundle (today it prices the first available one).
 
 Two limits of the hero (the typed-time zone picker's five fixed offsets, and the contrast of the `accent-2` and `background-2` colour schemes) are written up in [docs/sale-sections.md](docs/sale-sections.md#known-limits).
 
-The performance figures are lab figures under Lighthouse's mobile preset. The app-cost figures are an upper bound. Both caveats are in [docs/performance.md](docs/performance.md).
+The performance figures are Lighthouse mobile lab figures and the app-cost figures are an upper bound ([docs/performance.md](docs/performance.md)).
 
 ## Stack
 
