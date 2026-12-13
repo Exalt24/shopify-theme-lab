@@ -34,7 +34,7 @@ function prepare([name, file, from, to]) {
     for (const folder of ['sections', 'snippets']) {
       fs.mkdirSync(path.join(dir, folder));
       for (const f of fs.readdirSync(path.join(ROOT, folder))) {
-        if (f.endsWith('.liquid') && (folder === 'snippets' ? f.startsWith('funnel-') : /^(ab-|funnel-|bundle-)/.test(f))) fs.copyFileSync(path.join(ROOT, folder, f), path.join(dir, folder, f));
+        if (f.endsWith('.liquid') && (folder === 'snippets' ? f.startsWith('funnel-') : /^(ab-|funnel-|bundle-|landing-)/.test(f))) fs.copyFileSync(path.join(ROOT, folder, f), path.join(dir, folder, f));
       }
     }
     fs.writeFileSync(path.join(dir, file), mutated);

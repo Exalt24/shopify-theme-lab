@@ -292,6 +292,12 @@
       "add_error": "That could not be added. Please try again.",
       "refresh_error": "Added to your cart, but the cart could not be refreshed here. Reload the page to see it."
     },
+    "landing_product": {
+      "pack_legend": "Choose your pack",
+      "each": "{{ price }} each",
+      "save": "Save {{ percent }}%",
+      "sold_out": "Sold out"
+    },
     "funnel_advertorial": {
       "bar_label": "Product",
       "sold_out": "Sold out"
