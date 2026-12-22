@@ -1,0 +1,2 @@
+NO REDIRECT /shop/p/sq-sample-enamel-mug: Shopify does not redirect paths starting /shop; rename the old links or keep that address elsewhere
+Not in a Squarespace product export, add by hand: featured image choice, variant images, image alt text written per picture, reviews, SEO titles.

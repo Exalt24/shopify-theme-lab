@@ -1,0 +1,10 @@
+Title,URL handle,Description,Vendor,Type,Tags,Published on online store,Status,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Option3 name,Option3 value,Price,Compare-at price,Inventory tracker,Inventory quantity,Continue selling when out of stock,Weight value (grams),Weight unit for display,Requires shipping,Fulfillment service,Product image URL,Image position,Image alt text
+Sample Linen Tea Towel,sq-sample-linen-towel,"<p>A washed linen towel, sample data.</p>",Sample Goods,Kitchen,"linen, sample, cat-home, cat-home-kitchen",true,active,SQ-TOWEL,,Title,Default Title,,,,,14.00,18.00,shopify,25,deny,120,kg,true,manual,https://cdn.shopify.com/s/files/1/0848/7052/9245/files/snowboard_sky.jpg,1,Sample Linen Tea Towel
+,sq-sample-linen-towel,,,,,,,,,,,,,,,,,,,,,,,,https://cdn.shopify.com/s/files/1/0848/7052/9245/files/Main.jpg,2,Sample Linen Tea Towel
+Sample Cotton Tee,sq-sample-cotton-tee,<p>Heavy cotton tee in two colours.</p>,Sample Goods,Clothing,"cotton, cat-clothing, cat-clothing-tops",true,active,SQ-TEE-S-NAVY,,Size,Small,Color,Navy,,,24.00,,shopify,8,deny,200,kg,true,manual,https://cdn.shopify.com/s/files/1/0848/7052/9245/files/gift_card.jpg,1,Sample Cotton Tee
+,sq-sample-cotton-tee,,,,,,,SQ-TEE-S-SAND,,,Small,,Sand,,,24.00,,shopify,5,deny,200,kg,true,manual,,,
+,sq-sample-cotton-tee,,,,,,,SQ-TEE-L-NAVY,,,Large,,Navy,,,22.00,26.00,shopify,0,deny,220,kg,true,manual,,,
+,sq-sample-cotton-tee,,,,,,,SQ-TEE-L-SAND,,,Large,,Sand,,,26.00,,,,deny,220,kg,true,manual,,,
+Sample Gift Wrapping,sq-sample-gift-wrap,<p>We wrap the order before it ships.</p>,Sample Goods,Services Extra,cat-services-extra,true,active,SQ-WRAP,,Title,Default Title,,,,,4.50,,,,deny,,,false,manual,,,
+Sample Enamel Mug,sq-sample-enamel-mug,<p>Old store page slug was shop.</p>,Sample Goods,Kitchen,"enamel, cat-home, cat-home-kitchen",true,active,SQ-MUG,,Title,Default Title,,,,,12.00,,shopify,40,deny,300,kg,true,manual,,,
+Sample Unreleased Apron,sq-sample-unreleased-apron,<p>Hidden on the old site.</p>,Sample Goods,Home,cat-home,false,draft,SQ-APRON,,Title,Default Title,,,,,30.00,,shopify,3,deny,250,kg,true,manual,,,
