@@ -19,9 +19,10 @@ Static copy of the sale sections, no store password needed: https://sale-section
 A Dawn-based Shopify theme leaves gaps. The theme emits no BreadcrumbList structured data. A technical catalogue needs a specification table that adds a spec without a theme change. A sale page written outside the theme cannot be pasted into it.
 
 This repo holds those additions as Online Store 2.0 pieces that read the theme's own settings. It also holds a Lighthouse diagnosis of a public storefront that points at third-party scripts rather than image compression.
+
 ## Brand kit, banners and collection graphics
 
-[brand-kit/STYLE.md](brand-kit/STYLE.md) sets the brand identity consistency rules for a sample menswear brand, and [brand-kit/render.py](brand-kit/render.py) draws its premium banners and collection graphics from one token file.
+This kit sets the brand identity consistency rules for a sample menswear brand, and draws its premium banners and collection graphics from one token file. See the [brand guide](brand-kit/STYLE.md) and the [drawing script](brand-kit/render.py).
 
 ![Menswear banners and collection cards](brand-kit/out/sheet.png)
 
