@@ -22,7 +22,7 @@ This repo holds those additions as Online Store 2.0 pieces that read the theme's
 
 ## Brand kit, banners and collection graphics
 
-This kit sets the brand identity consistency rules for a sample menswear brand, and draws its premium banners and collection graphics from one token file. See the [brand guide](brand-kit/STYLE.md) and the [drawing script](brand-kit/render.py).
+This kit sets the brand identity consistency rules for a sample menswear brand, and draws its premium banners and collection graphics from one settings file. See the [brand guide](brand-kit/STYLE.md) and the [drawing script](brand-kit/render.py).
 
 ![Menswear banners and collection cards](brand-kit/out/sheet.png)
 
