@@ -1,4 +1,5 @@
-"""Offline tests for migration/: the converter on the sample export and on bad rows, and push_content against a stand-in Admin API.
+"""Offline tests for migration/: the converter on the sample export and on bad rows, push_content against a stand-in Admin API and
+verify_store against a stand-in storefront (it needs the curl command).
 
   python tests/test_squarespace_migration.py            the tests
   python tests/test_squarespace_migration.py --mutants  break each rule in a copy of the code and require a test to fail
@@ -19,6 +20,7 @@ MIG = Path(os.environ.get("MIGRATION_DIR") or ROOT / "migration")
 sys.path.insert(0, str(MIG))
 import push_content  # noqa: E402
 import squarespace_to_shopify as conv  # noqa: E402
+import verify_store  # noqa: E402
 
 SAMPLE = ROOT / "migration" / "sample"
 
@@ -218,7 +220,95 @@ class Push(unittest.TestCase):
         self.assertEqual(Store.state["redirects"]["/care-guide"], "/pages/other")
 
 
+class Shop(BaseHTTPRequestHandler):
+    """A stand-in storefront behind a password page, holding what the sample export should become."""
+    broken = set()
+    throttled = False
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body="", **headers):
+        data = body.encode()
+        self.send_response(code)
+        for k, v in headers.items():
+            self.send_header(k.replace("_", "-"), v)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        form = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        good = "password=open+sesame" in form or "password=open%20sesame" in form
+        self.send(302, Location="/", **({"Set_Cookie": "in=1; Path=/"} if good else {}))
+
+    def do_GET(self):
+        path = self.path
+        if path == "/password":
+            return self.send(200, "enter the password")
+        if "in=1" not in (self.headers.get("Cookie") or ""):
+            return self.send(302, Location="/password")
+        if not Shop.throttled and path.startswith("/products/"):
+            Shop.throttled = True
+            return self.send(429, Retry_After="1")
+        redirects = {f"/store/p/sq-sample-{n}": f"/products/sq-sample-{n}" for n in ("linen-towel", "cotton-tee", "gift-wrap")}
+        redirects.update({"/our-workshop": "/pages/our-workshop", "/care-guide": "/pages/care-guide",
+                          "/journal/spring-restock": "/blogs/news/spring-restock"})
+        if path in self.broken:
+            return self.send(404)
+        if path in redirects:
+            return self.send(302 if f"temporary:{path}" in self.broken else 301, Location=redirects[path])
+        if path == "/products/sq-sample-unreleased-apron":
+            return self.send(404)
+        if path.startswith("/collections/"):
+            names = ("linen-towel", "enamel-mug", "cotton-tee", "gift-wrap")
+            return self.send(200, "".join(f'<a href="/products/sq-sample-{n}">x</a>' for n in names if f"list:{n}" not in self.broken))
+        self.send(200, "Our Workshop (sample) Care Guide (sample) Spring restock (sample)")
+
+
+class Verify(unittest.TestCase):
+    def setUp(self):
+        Shop.broken, Shop.throttled = set(), False
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Shop)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.dir = tempfile.mkdtemp()
+        conv.main([str(SAMPLE / "squarespace-products.csv"), "--out", self.dir])
+        os.environ["SHOPIFY_STORE_PASSWORD"] = "open sesame"
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        shutil.rmtree(self.dir)
+        os.environ.pop("SHOPIFY_STORE_PASSWORD", None)
+
+    def verify(self):
+        return verify_store.main(["--base", f"http://127.0.0.1:{self.server.server_address[1]}", "--out", self.dir,
+                                  "--xml", str(SAMPLE / "squarespace-site.xml"), "--pause", "0"])
+
+    def test_passes_through_the_password_page_and_one_429(self):
+        self.assertEqual(self.verify(), 0)
+        self.assertTrue(Shop.throttled)
+
+    def test_reports_each_kind_of_miss(self):
+        for miss in ("/store/p/sq-sample-gift-wrap", "/care-guide", "/pages/our-workshop", "list:cotton-tee", "temporary:/store/p/sq-sample-cotton-tee", "/products/sq-sample-enamel-mug"):
+            with self.subTest(miss):
+                Shop.broken = {miss}
+                self.assertEqual(self.verify(), 1)
+
+    def test_a_wrong_password_fails(self):
+        os.environ["SHOPIFY_STORE_PASSWORD"] = "no"
+        self.assertEqual(self.verify(), 1)
+
+    def test_the_wait_after_a_429_is_capped(self):
+        self.assertEqual([verify_store.retry_wait(h, 2) for h in ("5", "900", None, "soon")], [5, 60, 20, 20])
+
+
 MUTANTS = [
+    ("verify_store.py", "return max(1, min(wanted, cap))", "return wanted"),
+    ("verify_store.py", "if code != 429 or attempt == tries:", "if True:"),
+    ("verify_store.py", "if code != 301 or where != row", "if where != where and row"),
+    ("verify_store.py", "if code != 200 or missing or", "if code != 200 or"),
+    ("verify_store.py", "if code != 200 or landed != target or not found:", "if False:"),
     ("squarespace_to_shopify.py", "price, compare = sale, price", "price, compare = price, sale"),
     ("squarespace_to_shopify.py", "if sale is None or sale >= price:", "if sale is None:"),
     ("squarespace_to_shopify.py", "if handle in seen:", "if False:"),
@@ -242,7 +332,7 @@ def mutants():
     caught = 0
     for name, old, new in MUTANTS:
         with tempfile.TemporaryDirectory() as d:
-            for f in ("squarespace_to_shopify.py", "push_content.py"):
+            for f in ("squarespace_to_shopify.py", "push_content.py", "verify_store.py"):
                 shutil.copy(ROOT / "migration" / f, d)
             p = Path(d) / name
             text = p.read_text(encoding="utf-8")

@@ -71,6 +71,10 @@ Convert Experiences (15 day free trial) runs one 50/50 split test on the adverto
 
 One test order (a declined card, then an approved one, flat shipping, the test gateway) went through the hosted checkout, and the store's four policies are published. One product graphic was made in Canva (free plan): [docs/checkout-test.md](docs/checkout-test.md).
 
+## New: Squarespace to Shopify migration scripts (December 2026)
+
+`migration/` turns a Squarespace product export and its WordPress XML export into a Shopify product CSV, smart collections, pages, blog posts and 301 redirects from the old addresses, then reads the store from outside to check them. It was built from the two vendors' help pages and run against the development store with the sample export in `migration/sample/`: Shopify's importer took 5 products and 8 variants, and the storefront check passed 19 of 19. No export from a live Squarespace site has been through it. Store design is not moved: [docs/squarespace-migration.md](docs/squarespace-migration.md).
+
 ## New: shipping rates set through the Admin API (December 2026)
 
 `scripts/set_shipping.py` sets a flat rate and a free shipping rate over a subtotal threshold on the development store with `deliveryProfileUpdate`, reads them back and changes nothing on a second run: [docs/shipping-rates.md](docs/shipping-rates.md).
@@ -86,6 +90,7 @@ One test order (a declined card, then an approved one, flat shipping, the test g
 
 Reference pages:
 
+- [docs/squarespace-migration.md](docs/squarespace-migration.md): the Squarespace to Shopify scripts, the development store run and limits
 - [docs/shipping-rates.md](docs/shipping-rates.md): the shipping rates script, its live run and limits
 - [docs/landing-page.md](docs/landing-page.md): the single product landing section, its tests and the live read back
 - [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
@@ -140,10 +145,11 @@ npm run test:landing && npm run test:landing-mutants
 npm run test:ab && npm run test:ab-mutants
 npm run test:ab-analysis && npm run test:ab-analysis-mutants
 npm run test:shipping && npm run test:shipping-mutants
+npm run test:migration && npm run test:migration-mutants
 npm run check:theme
 ```
 
-The tests need Playwright (`npm install`, then `npx playwright install chromium`). Every suite with its latest count and date is in [docs/test-results.md](docs/test-results.md); the proof line at the top has the headline figures.
+The tests need Playwright (`npm install`, then `npx playwright install chromium`); the migration tests need Python 3.9 or newer and `curl` instead. Every suite with its latest count and date is in [docs/test-results.md](docs/test-results.md); the proof line at the top has the headline figures.
 
 ## Next steps
 
@@ -161,7 +167,7 @@ The performance figures are Lighthouse mobile lab figures and the app-cost figur
 
 ## Stack
 
-Liquid on Shopify's Dawn theme and on Timber (a legacy theme), vanilla JavaScript custom elements, the Shopify CLI and `theme check`, JavaScript tests on Node with Playwright and LiquidJS, Sass, Lighthouse, and Python 3 for the seed scripts.
+Liquid on Shopify's Dawn theme and on Timber (a legacy theme), vanilla JavaScript custom elements, the Shopify CLI and `theme check`, JavaScript tests on Node with Playwright and LiquidJS, Sass, Lighthouse, and Python 3 for the seed and migration scripts.
 
 ## License
 
