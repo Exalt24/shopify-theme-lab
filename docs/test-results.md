@@ -39,5 +39,8 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `node tests/set_shipping.test.cjs` (`npm run test:shipping`): the shipping rates script against a stand-in Admin GraphQL server (2026-12-13) | 17 of 17 |
 | `node tests/set_shipping_mutants.cjs` (`npm run test:shipping-mutants`): planted defects in the shipping rates script (2026-12-13) | 23 of 23 caught |
 | `python scripts/set_shipping.py --shop dac-dev-store.myshopify.com`: the two rates set on the development store, read back, then a second run that changed nothing (2026-12-13, [shipping-rates.md](shipping-rates.md)) | read back matched, second run: no change |
+| `python tests/test_squarespace_migration.py` (`npm run test:migration`): the Squarespace converter, the Admin API push against a stand-in server and the storefront check against a stand-in storefront (2026-12-23) | 19 of 19 |
+| `python tests/test_squarespace_migration.py --mutants` (`npm run test:migration-mutants`): planted defects in the three migration scripts (2026-12-23) | 21 of 21 caught |
+| `python migration/verify_store.py --xml ...`: old addresses, collections, products, pages and the blog post read from the development store, not in CI because it needs the storefront password (2026-12-23, [squarespace-migration.md](squarespace-migration.md)) | 19 of 19 |
 
 [sale-sections.md](sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [verification.md](verification.md).

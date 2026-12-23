@@ -24,6 +24,8 @@
     "test:convert-mutants": "node tests/convert_snippet_mutants.cjs",
     "test:shipping": "node tests/set_shipping.test.cjs",
     "test:shipping-mutants": "node tests/set_shipping_mutants.cjs",
+    "test:migration": "python tests/test_squarespace_migration.py",
+    "test:migration-mutants": "python tests/test_squarespace_migration.py --mutants",
     "check:theme": "node scripts/theme_check_root.cjs",
     "preview": "node tests/render/build_preview.cjs && node tests/render/shoot.cjs",
     "css": "sass styles/spec-table.scss assets/spec-table.css --style=compressed --no-source-map",

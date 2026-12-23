@@ -55,6 +55,13 @@ jobs:
       - name: Legacy theme mutants
         run: npm run test:legacy-mutants
 
+      # The Squarespace to Shopify scripts against stand-in Admin API and storefront servers (python and curl are on the runner).
+      - name: Squarespace migration tests
+        run: npm run test:migration
+
+      - name: Squarespace migration mutants
+        run: npm run test:migration-mutants
+
       - name: Spec table stylesheet is up to date
         run: |
           npm run css

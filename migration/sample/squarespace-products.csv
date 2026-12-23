@@ -1,0 +1,9 @@
+"Product ID [Non Editable]","Variant ID [Non Editable]","Product Type [Non Editable]","Product Page","Product URL","Title","Description","SKU","Option Name 1","Option Value 1","Option Name 2","Option Value 2","Option Name 3","Option Value 3","Price","Sale Price","On Sale","Stock","Categories","Tags","Weight","Length","Width","Height","Visible","Hosted Image URLs"
+,,PHYSICAL,store,sq-sample-linen-towel,Sample Linen Tea Towel,"<p>A washed linen towel, sample data.</p>",SQ-TOWEL,,,,,,,18.00,14.00,Yes,25,/home/kitchen,"linen, sample",0.12,,,,Yes,"https://cdn.shopify.com/s/files/1/0848/7052/9245/files/snowboard_sky.jpg https://cdn.shopify.com/s/files/1/0848/7052/9245/files/Main.jpg"
+,,PHYSICAL,store,sq-sample-cotton-tee,Sample Cotton Tee,"<p>Heavy cotton tee in two colours.</p>",SQ-TEE-S-NAVY,Size,Small,Color,Navy,,,24.00,,No,8,"/clothing, /clothing/tops",cotton,0.2,,,,Yes,https://cdn.shopify.com/s/files/1/0848/7052/9245/files/gift_card.jpg
+,,,,,,,SQ-TEE-S-SAND,Size,Small,Color,Sand,,,24.00,,No,5,,,0.2,,,,,
+,,,,,,,SQ-TEE-L-NAVY,Size,Large,Color,Navy,,,26.00,22.00,Yes,0,,,0.22,,,,,
+,,,,,,,SQ-TEE-L-SAND,Size,Large,Color,Sand,,,26.00,,No,unlimited,,,0.22,,,,,
+,,SERVICE,store,sq-sample-gift-wrap,Sample Gift Wrapping,"<p>We wrap the order before it ships.</p>",SQ-WRAP,,,,,,,4.50,,No,unlimited,/services-extra,,,,,,Yes,
+,,PHYSICAL,shop,sq-sample-enamel-mug,Sample Enamel Mug,"<p>Old store page slug was shop.</p>",SQ-MUG,,,,,,,12.00,,No,40,/home/kitchen,enamel,0.3,,,,Yes,
+,,PHYSICAL,store,sq-sample-unreleased-apron,Sample Unreleased Apron,"<p>Hidden on the old site.</p>",SQ-APRON,,,,,,,30.00,,No,3,/home,,0.25,,,,No,

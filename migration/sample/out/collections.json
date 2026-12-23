@@ -1,0 +1,45 @@
+[
+  {
+    "tag": "cat-home",
+    "title": "Home",
+    "handle": "home",
+    "products": [
+      "sq-sample-linen-towel",
+      "sq-sample-enamel-mug",
+      "sq-sample-unreleased-apron"
+    ]
+  },
+  {
+    "tag": "cat-home-kitchen",
+    "title": "Kitchen",
+    "handle": "home-kitchen",
+    "products": [
+      "sq-sample-linen-towel",
+      "sq-sample-enamel-mug"
+    ]
+  },
+  {
+    "tag": "cat-clothing",
+    "title": "Clothing",
+    "handle": "clothing",
+    "products": [
+      "sq-sample-cotton-tee"
+    ]
+  },
+  {
+    "tag": "cat-clothing-tops",
+    "title": "Tops",
+    "handle": "clothing-tops",
+    "products": [
+      "sq-sample-cotton-tee"
+    ]
+  },
+  {
+    "tag": "cat-services-extra",
+    "title": "Services Extra",
+    "handle": "services-extra",
+    "products": [
+      "sq-sample-gift-wrap"
+    ]
+  }
+]
