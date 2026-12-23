@@ -88,27 +88,7 @@ One test order (a declined card, then an approved one, flat shipping, the test g
 | `perf/app-cost.mjs`, `perf/audit.mjs` | Third-party cost per origin, and Lighthouse median-of-N against a password-gated dev store | [docs/performance.md](docs/performance.md) |
 | The original diagnosis | Lighthouse mobile on a public storefront: performance score 39, LCP 43.0 s, TBT 870 ms, 500 requests, 5,921 KB; two thirds of the weight is third-party | [docs/performance.md](docs/performance.md) |
 
-Reference pages:
-
-- [docs/squarespace-migration.md](docs/squarespace-migration.md): the Squarespace to Shopify scripts, the development store run and limits
-- [docs/shipping-rates.md](docs/shipping-rates.md): the shipping rates script, its live run and limits
-- [docs/landing-page.md](docs/landing-page.md): the single product landing section, its tests and the live read back
-- [docs/funnel-pages.md](docs/funnel-pages.md): the four funnel page types, their tests and the live read back
-- [docs/ab-test-harness.md](docs/ab-test-harness.md): the split test element, its events and the analysis script
-- [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md): the Convert split test, the GemPages page and the screenshots
-- [docs/behavior-analytics.md](docs/behavior-analytics.md): Clarity tag
-- [docs/test-results.md](docs/test-results.md): every suite with its latest count and date
-
-- [docs/bundle-cart-api.md](docs/bundle-cart-api.md): the bundle button's AJAX Cart API add and Section Rendering API refresh, how it was tested and what was not
-- [docs/legacy-theme.md](docs/legacy-theme.md): the legacy theme port, what changed and how it was checked
-- [docs/sale-sections.md](docs/sale-sections.md): what the sale sections do, the check table and what the Liquid tests are and are not
-- [docs/storefront-and-preview.md](docs/storefront-and-preview.md): the check on the real storefront and theme editor, and the static preview build
-- [docs/overlay-and-own-theme.md](docs/overlay-and-own-theme.md): the tracked stock files and how to use the sections in your own theme
-- [docs/seo-and-spec-table.md](docs/seo-and-spec-table.md): the breadcrumb snippet, the spec table and the five product pages the layout came from
-- [docs/performance.md](docs/performance.md): `perf/` tooling, what was tried and thrown away, and the original diagnosis
-- [docs/cro-review.md](docs/cro-review.md): the sale page reviewed against conversion rate optimization practice
-- [docs/verification.md](docs/verification.md): `theme check` offense counts and earlier browser checks
-- [docs/STORE_CHECK.md](docs/STORE_CHECK.md) and [docs/CONVERSION.md](docs/CONVERSION.md): the real-store record with screenshots, and what changed in the conversion
+Reference pages in `docs/`: [squarespace-migration](docs/squarespace-migration.md), [shipping-rates](docs/shipping-rates.md), [landing-page](docs/landing-page.md), [funnel-pages](docs/funnel-pages.md), [ab-test-harness](docs/ab-test-harness.md), [ab-tool-and-builder](docs/ab-tool-and-builder.md), [behavior-analytics](docs/behavior-analytics.md), [test-results](docs/test-results.md), [bundle-cart-api](docs/bundle-cart-api.md), [legacy-theme](docs/legacy-theme.md), [sale-sections](docs/sale-sections.md), [storefront-and-preview](docs/storefront-and-preview.md), [overlay-and-own-theme](docs/overlay-and-own-theme.md), [seo-and-spec-table](docs/seo-and-spec-table.md), [performance](docs/performance.md), [cro-review](docs/cro-review.md), [verification](docs/verification.md), [STORE_CHECK](docs/STORE_CHECK.md), [CONVERSION](docs/CONVERSION.md).
 
 ![The sale landing page on the real storefront](docs/store-check/landing-desktop-manila.png)
 
