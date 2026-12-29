@@ -1,0 +1,31 @@
+{
+  "title": "Mint Chew, die Produktseite auf Deutsch",
+  "theme_strings": {
+    "sections": {
+      "landing_product": { "pack_legend": "Packung wählen", "each": "{{ price }} pro Dose", "save": "Du sparst {{ percent }} %", "sold_out": "Ausverkauft" },
+      "funnel": { "added": "In den Warenkorb gelegt.", "add_error": "Das konnte nicht hinzugefügt werden. Bitte versuche es noch einmal.", "refresh_error": "In den Warenkorb gelegt, aber der Warenkorb konnte hier nicht aktualisiert werden. Lade die Seite neu, um ihn zu sehen." }
+    }
+  },
+  "product": {
+    "title": "Mint Chew zuckerfreier Kaugummi",
+    "variants": ["1 Dose", "2 Dosen", "4 Dosen"]
+  },
+  "settings": {
+    "headline": "Zuckerfreier Minzkaugummi in der Taschendose",
+    "subheadline": "Mit Xylit gesüßt, 30 Stück in jeder Dose.",
+    "button_label": "In den Warenkorb",
+    "guarantee_heading": "Gut zu wissen",
+    "guarantee_text": "Zuckeralkohole können bei übermäßigem Verzehr abführend wirken. Xylit ist für Hunde gefährlich, also gehört die Dose außer Reichweite von Haustieren.",
+    "faq_heading": "Fragen"
+  },
+  "benefits": [
+    ["Ohne Zuckerzusatz", "Mit Xylit gesüßt."],
+    ["Passt in die Tasche", "Eine flache Dose, die wieder schließt."],
+    ["Vorteilspakete", "Zwei oder vier Dosen kosten pro Dose weniger."]
+  ],
+  "faq": [
+    ["Wie viele Stücke sind in einer Dose?", "Dreißig."],
+    ["Woraus besteht die Kaumasse?", "Sie ist pflanzlich."],
+    ["Ist der Kaugummi für Hunde sicher?", "Nein. Xylit ist für Hunde gefährlich."]
+  ]
+}

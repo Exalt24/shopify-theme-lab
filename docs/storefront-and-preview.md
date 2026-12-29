@@ -43,6 +43,8 @@ as the project `sale-sections-preview`.
 landing page, the advertorial and the listicle from their section files into `preview/landing.html`,
 `preview/advertorial.html` and `preview/listicle.html`, for a sugar free gum sold in 1, 2 and 4 tins, with pictures the
 script draws as SVG. The pack picker and the sticky bar work there; the cart buttons are switched off.
+`preview/landing-de.html` is the same landing section in German: the page copy and the theme's own strings come from
+`preview/copy/landing.de.json`, so a new language is a new copy file.
 
 ![Laptop width](../preview/laptop-1280.png)
 ![Phone width](../preview/phone-390.png)

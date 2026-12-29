@@ -119,17 +119,35 @@ const PAGES = {
 
 const NOTE_CSS = `.preview-note{font:13px/1.5 Arial,sans-serif;padding:10px 16px;background:#fff8e1;color:#4a3b00;border-bottom:1px solid #e6d9a8;margin:0}.preview-note a{color:inherit}`;
 const STOP = `<script>document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation()},true)</script>`;
-const NOTE = `<p class="preview-note"><b>Static preview</b> of Shopify theme sections, rendered from their Liquid files. Cart buttons are switched off here. Pages: <a href="landing">product landing</a>, <a href="advertorial">advertorial</a>, <a href="listicle">listicle</a>, <a href="./">sale hero and bundle</a>.</p>`;
+const NOTE = `<p class="preview-note"><b>Static preview</b> of Shopify theme sections, rendered from their Liquid files. Cart buttons are switched off here. Pages: <a href="landing">product landing</a> (<a href="landing-de">German</a>),<a href="advertorial">advertorial</a>, <a href="listicle">listicle</a>, <a href="./">sale hero and bundle</a>.</p>`;
+
+// The same landing section in German: the page copy and the theme's own strings both come from preview/copy/landing.de.json.
+const de = JSON.parse(fs.readFileSync(path.join(OUT, 'copy', 'landing.de.json'), 'utf8'));
+const english = PAGES['landing.html'].spec;
+const deProduct = offer();
+deProduct.title = de.product.title;
+deProduct.variants.forEach((v, i) => Object.assign(v, { title: de.product.variants[i], option1: de.product.variants[i] }));
+PAGES['landing-de.html'] = {
+  title: de.title,
+  section: 'landing-product.liquid',
+  lang: 'de',
+  locale: de.theme_strings,
+  spec: {
+    settings: de.settings,
+    blocks: [...de.benefits.map(([t, x]) => benefit(t, x)), ...de.faq.map(([q, a]) => faq(q, a))],
+    objects: { ...english.objects, product: deProduct },
+  },
+};
 
 fs.mkdirSync(ASSETS, { recursive: true });
 for (const [name, content] of Object.entries(PICTURES)) fs.writeFileSync(path.join(ASSETS, name), content);
-const engine = makeEngine();
 for (const [file, page] of Object.entries(PAGES)) {
+  const engine = makeEngine(page.locale ? { locale: page.locale } : {});
   const body = renderSection(engine, page.section, page.spec);
   for (const [, asset] of body.matchAll(/(?:href|src)="assets\/([\w.-]+\.(?:css|js))"/g)) fs.copyFileSync(path.join(ROOT, 'assets', asset), path.join(ASSETS, asset));
   if (/Translation missing|cdn\.example\.test/.test(body)) throw new Error(`${file}: a missing translation or a stand-in image address`);
   fs.writeFileSync(path.join(OUT, file), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${page.lang || 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${page.title}</title>
 <style>${BASE_CSS}${NOTE_CSS}</style></head>
 <body>
