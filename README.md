@@ -55,15 +55,15 @@ Four direct response page types are now Online Store 2.0 sections with typed set
 - **Quiz** (`sections/funnel-quiz.liquid`, `assets/funnel-quiz.js`): one question at a time, scored against a `quiz_tags` metafield on the products of a collection. A tie goes to the first product and a sold out product is never picked.
 - **Upsell** (`sections/funnel-upsell.liquid`): one related product added with `POST /cart/add.js`, then the header count and the cart drawer are redrawn with the Section Rendering API, like the bundle button.
 
-The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Visits were scripted, and what that means for conversion is in [docs/funnel-pages.md](docs/funnel-pages.md).
+The quiz result and the upsell reuse the bundle button's `<bundle-add-to-cart>` element, which now also sends a `cart:added` event. They were checked in Chromium at 390 and 1280 px against a stand-in storefront, and read back from an unpublished theme on the development store. Visits were scripted: [docs/funnel-pages.md](docs/funnel-pages.md).
 
 ## New: an A/B test harness in the theme (December 2026)
 
-`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. It runs standalone, outside any testing product: [docs/ab-test-harness.md](docs/ab-test-harness.md).
+`assets/ab-test.js` is an `<ab-test>` custom element. It places a visitor with a stable hash of a first party visitor id and the experiment name, at a split set per experiment, and keeps the placement in a cookie. Both variants are in the page and hidden until one is chosen. `scripts/ab_analysis.cjs` gives a two proportion z test, a sample size and a sample ratio check, and says NOT READY until the planned sample is reached. See [docs/ab-test-harness.md](docs/ab-test-harness.md).
 
 ## New: a split test in Convert and a page builder on the development store
 
-Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. The GemPages page builder (free plan) is installed too, with one landing page saved, not published. Visits were scripted: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md).
+Convert Experiences (15 day free trial) runs one 50/50 split test on the advertorial's add to cart button, installed by `scripts/convert_snippet.py` in the unpublished theme `funnel-pages-demo` only. The GemPages page builder (free plan) is installed too, with one landing page saved, not published. Visits were scripted: [docs/ab-tool-and-builder.md](docs/ab-tool-and-builder.md). Kaching Bundles, AfterSell and Intelligems run there too: [docs/bundle-apps.md](docs/bundle-apps.md).
 
 ## New: a single product landing page (December 2026)
 
