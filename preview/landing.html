@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint Chew, a product landing page</title>
+<style>
+html { font-size: 62.5%; }
+body { margin: 0; font-family: Arial, sans-serif; font-size: 1.6rem; line-height: 1.5; color: rgb(18, 18, 18); background: rgb(255, 255, 255); }
+*, *::before, *::after { box-sizing: border-box; }
+.page-width { max-width: 120rem; margin: 0 auto; padding: 0 1.5rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 4.5rem; padding: 0 3rem; border: 0; border-radius: 0.4rem; color: rgb(255, 255, 255); background: rgb(18, 18, 18); font: inherit; text-decoration: none; cursor: pointer; }
+.button[disabled] { opacity: 0.5; }
+.color-background-1, .color-accent-1, .color-accent-2, .color-background-2, .color-inverse { --color-background: 255, 255, 255; --color-foreground: 18, 18, 18; --gradient-background: rgb(255, 255, 255); }
+.color-accent-1 { --color-background: 18, 18, 18; --color-foreground: 255, 255, 255; --gradient-background: rgb(18, 18, 18); }
+.color-background-2 { --color-background: 243, 243, 243; --gradient-background: rgb(243, 243, 243); }
+.color-inverse { --color-background: 36, 40, 51; --color-foreground: 255, 255, 255; --gradient-background: rgb(36, 40, 51); }
+:root { --color-background: 255, 255, 255; --color-foreground: 18, 18, 18; --font-heading-family: Georgia, serif; }
+header, footer { padding: 1.5rem; }
+.icon { width: 2rem; height: 2rem; }
+cart-drawer { display: none; }
+.preview-note{font:13px/1.5 Arial,sans-serif;padding:10px 16px;background:#fff8e1;color:#4a3b00;border-bottom:1px solid #e6d9a8;margin:0}.preview-note a{color:inherit}</style></head>
+<body>
+<script>document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation()},true)</script>
+<p class="preview-note"><b>Static preview</b> of Shopify theme sections, rendered from their Liquid files. Cart buttons are switched off here. Pages: <a href="landing">product landing</a>, <a href="advertorial">advertorial</a>, <a href="listicle">listicle</a>, <a href="./">sale hero and bundle</a>.</p>
+<main>
+<link href="assets/section-landing-product.css" rel="stylesheet" type="text/css" media="all"><style data-shopify>#Landing-lp1 {
+    --landing-pad-top: 27px;
+    --landing-pad-bottom: 27px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #Landing-lp1 {
+      --landing-pad-top: 36px;
+      --landing-pad-bottom: 36px;
+    }
+  }</style><landing-product id="Landing-lp1" class="landing color-background-1 gradient">
+  <div class="landing__page page-width">
+    <div class="landing__top">
+      <div class="landing__media"><img src="assets/tin-front.svg?width=1100" alt="A tin of Mint Chew sugar free gum with three pieces beside it" loading="eager" fetchpriority="high" class="landing__hero"><ul class="landing__thumbs" role="list"><li>
+                <img src="assets/tin-pieces.svg?width=360" alt="Gum pieces out of the tin" loading="lazy">
+              </li><li>
+                <img src="assets/tin-two.svg?width=360" alt="Two tins" loading="lazy">
+              </li><li>
+                <img src="assets/tin-label.svg?width=360" alt="What the label says" loading="lazy">
+              </li></ul></div>
+
+      <div class="landing__summary">
+        <h1 class="landing__title">Sugar free mint gum in a pocket tin</h1><p class="landing__subtitle">Sweetened with xylitol, 30 pieces in every tin.</p><ul class="landing__benefits" role="list"><li class="landing__benefit" data-shopify-editor-block="b1">
+                <strong>No added sugar</strong><span>Sweetened with xylitol.</span></li><li class="landing__benefit" data-shopify-editor-block="b2">
+                <strong>Fits a pocket</strong><span>A flat tin that closes again.</span></li><li class="landing__benefit" data-shopify-editor-block="b3">
+                <strong>Packs that save</strong><span>Two or four tins cost less per tin.</span></li></ul><div class="landing__buy" data-buy-box>
+          <p class="landing__price">
+            <span class="landing__price-now" data-price>$4.50</span>
+            <s class="landing__price-was" data-compare hidden></s>
+          </p>
+
+          <bundle-add-to-cart
+            class="landing__adder"
+            data-add-url="/cart/add.js"
+            data-sections-url="/cart"
+            data-sections="cart-icon-bubble,cart-drawer"
+            data-items="[{ &#34;id&#34;: 8101, &#34;quantity&#34;: 1, &#34;properties&#34;: { &#34;_funnel&#34;: &#34;landing&#34; } }]"
+            data-added-text="Added to your cart."
+            data-error-text="That could not be added. Please try again."
+            data-refresh-error-text="Added to your cart, but the cart could not be refreshed here. Reload the page to see it."
+          ><form method="post" action="/cart/add" id="LandingForm-lp1" class="landing__form" accept-charset="UTF-8" enctype="multipart/form-data"><fieldset class="landing__packs">
+                  <legend class="landing__legend">Choose your pack</legend><label class="landing__pack">
+                      <input
+                        type="radio"
+                        name="id"
+                        value="8101"
+                        class="landing__pack-input"
+                        data-pack
+                        data-pack-title="1 tin"
+                        data-pack-price="$4.50"
+                        data-pack-compare=""
+                        
+                          checked
+                        
+                        
+                      >
+                      <span class="landing__pack-box">
+                        <span class="landing__pack-title">1 tin</span>
+                        <span class="landing__pack-price">$4.50</span></span>
+                    </label><label class="landing__pack">
+                      <input
+                        type="radio"
+                        name="id"
+                        value="8102"
+                        class="landing__pack-input"
+                        data-pack
+                        data-pack-title="2 tins"
+                        data-pack-price="$8.10"
+                        data-pack-compare="$9.00"
+                        
+                        
+                      >
+                      <span class="landing__pack-box">
+                        <span class="landing__pack-title">2 tins</span>
+                        <span class="landing__pack-price">$8.10</span><span class="landing__pack-each">$4.05 each</span><span class="landing__pack-save">Save 10%</span></span>
+                    </label><label class="landing__pack">
+                      <input
+                        type="radio"
+                        name="id"
+                        value="8104"
+                        class="landing__pack-input"
+                        data-pack
+                        data-pack-title="4 tins"
+                        data-pack-price="$14.40"
+                        data-pack-compare="$18.00"
+                        
+                        
+                      >
+                      <span class="landing__pack-box">
+                        <span class="landing__pack-title">4 tins</span>
+                        <span class="landing__pack-price">$14.40</span><span class="landing__pack-each">$3.60 each</span><span class="landing__pack-save">Save 20%</span></span>
+                    </label></fieldset><input type="hidden" name="properties[_funnel]" value="landing">
+              <button
+                type="submit"
+                name="add"
+                class="button landing__button"
+                data-buy-button
+                
+              >Add to cart</button></form><p class="landing__message" data-message role="status" hidden></p>
+          </bundle-add-to-cart><div class="landing__guarantee">
+              <h2 class="landing__guarantee-title">Good to know</h2>
+              <p>Sugar alcohols can have a laxative effect if you eat a lot of them. Xylitol is dangerous for dogs, so keep the tin away from pets.</p>
+            </div></div>
+      </div>
+    </div><div class="landing__faq">
+        <h2 class="landing__faq-title">Questions</h2><details class="landing__faq-item" data-shopify-editor-block="b4">
+            <summary>How many pieces are in a tin?</summary>
+            <div class="rte"><p>Thirty.</p></div>
+          </details><details class="landing__faq-item" data-shopify-editor-block="b5">
+            <summary>What is the gum base made of?</summary>
+            <div class="rte"><p>It is plant based.</p></div>
+          </details><details class="landing__faq-item" data-shopify-editor-block="b6">
+            <summary>Is it safe around dogs?</summary>
+            <div class="rte"><p>No. Xylitol is dangerous for dogs.</p></div>
+          </details></div>
+      <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many pieces are in a tin?","acceptedAnswer":{"@type":"Answer","text":"Thirty."}},{"@type":"Question","name":"What is the gum base made of?","acceptedAnswer":{"@type":"Answer","text":"It is plant based."}},{"@type":"Question","name":"Is it safe around dogs?","acceptedAnswer":{"@type":"Answer","text":"No. Xylitol is dangerous for dogs."}}]}
+      </script></div><div class="landing__sticky" data-sticky hidden>
+      <bundle-add-to-cart
+        class="landing__sticky-adder"
+        data-add-url="/cart/add.js"
+        data-sections-url="/cart"
+        data-sections="cart-icon-bubble,cart-drawer"
+        data-items="[{ &#34;id&#34;: 8101, &#34;quantity&#34;: 1, &#34;properties&#34;: { &#34;_funnel&#34;: &#34;landing&#34; } }]"
+        data-added-text="Added to your cart."
+        data-error-text="That could not be added. Please try again."
+        data-refresh-error-text="Added to your cart, but the cart could not be refreshed here. Reload the page to see it."
+      ><form method="post" action="/cart/add" id="LandingStickyForm-lp1" class="landing__sticky-form" accept-charset="UTF-8" enctype="multipart/form-data"><input type="hidden" name="id" value="8101" data-sticky-id>
+          <input type="hidden" name="properties[_funnel]" value="landing">
+          <p class="landing__sticky-text">
+            <span class="landing__sticky-name">Mint Chew sugar free gum</span>
+            <span class="landing__sticky-detail"><span data-sticky-pack>1 tin</span>, <span data-sticky-price>$4.50</span></span>
+          </p>
+          <button
+            type="submit"
+            name="add"
+            class="button landing__sticky-button"
+            
+          >Add to cart</button></form><p class="landing__message" data-message role="status" hidden></p>
+      </bundle-add-to-cart>
+    </div></landing-product>
+<script src="assets/landing-product.js" defer="defer"></script>
+<script src="assets/bundle-add-to-cart.js" defer="defer"></script>
+
+
+
+</main></body></html>

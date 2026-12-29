@@ -12,7 +12,7 @@ Proof: `theme check` reports 0 offenses on the sale sections' own files. The lan
 
 Store: `dac-dev-store.myshopify.com` (development store, password-protected). Checked with Shopify's `theme check` and pushed with the Shopify CLI. The stock theme has its own offenses ([docs/verification.md](docs/verification.md)).
 
-Static copy of the sale sections, no store password needed: https://sale-sections-preview.pages.dev/ (the page Claude wrote is at `/source` there).
+Open copies: [sale sections](https://sale-sections-preview.pages.dev/), [landing page](https://sale-sections-preview.pages.dev/landing), [advertorial](https://sale-sections-preview.pages.dev/advertorial), [listicle](https://sale-sections-preview.pages.dev/listicle).
 
 ## What it is and why
 

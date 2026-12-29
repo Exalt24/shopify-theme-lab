@@ -1,0 +1,187 @@
+/*
+  funnel-advertorial: a long form article at a readable measure with a call to action bar that sticks to the bottom of the
+  viewport while the article scrolls past it and comes to rest after the last paragraph. Colours come from the colour scheme.
+*/
+
+.advertorial {
+  padding: var(--adv-pad-top, 2.7rem) 0 var(--adv-pad-bottom, 0);
+  color: rgb(var(--color-foreground));
+  background: var(--gradient-background);
+}
+
+.advertorial__page {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.advertorial__article {
+  padding: 0 1.6rem 3.2rem;
+}
+
+.advertorial__label {
+  display: inline-block;
+  margin: 0 0 1.2rem;
+  padding: 0.2rem 0.8rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.4);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+.advertorial__title {
+  margin: 0 0 1.2rem;
+  font-size: 3rem;
+  line-height: 1.15;
+}
+
+@media screen and (min-width: 750px) {
+  .advertorial__title {
+    font-size: 4.2rem;
+  }
+}
+
+.advertorial__byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: 0 0 2rem;
+  font-size: 1.4rem;
+  opacity: 0.75;
+}
+
+.advertorial__hero,
+.advertorial__figure {
+  margin: 0 0 2.4rem;
+}
+
+.advertorial__hero img,
+.advertorial__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.advertorial__hero figcaption,
+.advertorial__figure figcaption {
+  margin-top: 0.8rem;
+  font-size: 1.3rem;
+  opacity: 0.75;
+}
+
+.advertorial__body {
+  font-size: 1.7rem;
+  line-height: 1.7;
+}
+
+.advertorial__text > :first-child {
+  margin-top: 0;
+}
+
+.advertorial__heading {
+  margin: 3.2rem 0 1.2rem;
+  font-size: 2.4rem;
+  line-height: 1.25;
+}
+
+.advertorial__quote {
+  margin: 2.4rem 0;
+  padding: 0.4rem 0 0.4rem 1.6rem;
+  border-left: 0.4rem solid rgba(var(--color-foreground), 0.4);
+}
+
+.advertorial__quote blockquote {
+  margin: 0;
+  font-size: 2rem;
+  font-style: italic;
+}
+
+.advertorial__quote blockquote p {
+  margin: 0;
+}
+
+.advertorial__quote figcaption {
+  margin-top: 0.8rem;
+  font-size: 1.4rem;
+  opacity: 0.75;
+}
+
+/* The bar. Sticky, so it needs no script, and its own background so text never shows through it. */
+.advertorial__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.6rem;
+  padding: 1.2rem 1.6rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  color: rgb(var(--color-foreground));
+  background: rgb(var(--color-background));
+  box-shadow: 0 -0.8rem 2.4rem rgba(var(--color-foreground), 0.1);
+}
+
+.advertorial__bar-product {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-width: 0;
+}
+
+.advertorial__bar-media {
+  flex: none;
+  width: 5.6rem;
+  height: 5.6rem;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: rgba(var(--color-foreground), 0.06);
+}
+
+.advertorial__bar-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.advertorial__bar-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.advertorial__bar-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.advertorial__bar-price {
+  font-size: 1.4rem;
+  opacity: 0.75;
+}
+
+.advertorial__bar .funnel-add {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+@media screen and (max-width: 749px) {
+  .advertorial__bar {
+    flex-wrap: nowrap;
+  }
+
+  .advertorial__bar-media {
+    display: none;
+  }
+
+  .advertorial__bar .funnel-add {
+    flex: none;
+    max-width: none;
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><rect width="800" height="800" fill="#eef0e6"/><g transform="translate(20 80) scale(1.1)">
+<ellipse cx="200" cy="300" rx="170" ry="34" fill="#0b1b2b" opacity=".12"/>
+<rect x="40" y="110" width="320" height="180" rx="44" fill="#1f7a5c"/>
+<rect x="40" y="96" width="320" height="170" rx="44" fill="#2a9d76"/>
+<rect x="68" y="120" width="264" height="122" rx="26" fill="#f6f4ec"/>
+<text x="200" y="176" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="#14523d">Mint Chew</text>
+<text x="200" y="214" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" letter-spacing="3" fill="#14523d">SUGAR FREE GUM</text>
+</g><g transform="translate(330 330) scale(1.1)">
+<ellipse cx="200" cy="300" rx="170" ry="34" fill="#0b1b2b" opacity=".12"/>
+<rect x="40" y="110" width="320" height="180" rx="44" fill="#1f7a5c"/>
+<rect x="40" y="96" width="320" height="170" rx="44" fill="#2a9d76"/>
+<rect x="68" y="120" width="264" height="122" rx="26" fill="#f6f4ec"/>
+<text x="200" y="176" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="#14523d">Mint Chew</text>
+<text x="200" y="214" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" letter-spacing="3" fill="#14523d">SUGAR FREE GUM</text>
+</g></svg>

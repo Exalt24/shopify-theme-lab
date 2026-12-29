@@ -1,0 +1,115 @@
+/*
+  funnel-listicle: a numbered list of reasons at a readable measure. The number is a real element in the item, hidden from
+  assistive technology because the ordered list already announces the position, and it counts up or down by the setting.
+*/
+
+.listicle {
+  padding: var(--list-pad-top, 2.7rem) 0 var(--list-pad-bottom, 2.7rem);
+  color: rgb(var(--color-foreground));
+  background: var(--gradient-background);
+}
+
+.listicle__page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.6rem;
+}
+
+.listicle__label {
+  display: inline-block;
+  margin: 0 0 1.2rem;
+  padding: 0.2rem 0.8rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.4);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+.listicle__title {
+  margin: 0 0 1.6rem;
+  font-size: 3rem;
+  line-height: 1.15;
+}
+
+@media screen and (min-width: 750px) {
+  .listicle__title {
+    font-size: 4.2rem;
+  }
+}
+
+.listicle__intro {
+  margin-bottom: 3.2rem;
+  font-size: 1.7rem;
+  line-height: 1.7;
+}
+
+.listicle__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listicle__item {
+  display: flex;
+  gap: 1.6rem;
+  padding: 2.4rem 0;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.15);
+}
+
+.listicle__number {
+  flex: none;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  color: rgb(var(--color-background));
+  background: rgb(var(--color-foreground));
+  font-family: var(--font-heading-family);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 4.4rem;
+  text-align: center;
+}
+
+.listicle__content {
+  min-width: 0;
+  flex: 1;
+}
+
+.listicle__reason {
+  margin: 0 0 1.2rem;
+  font-size: 2.4rem;
+  line-height: 1.25;
+}
+
+.listicle__media {
+  margin: 0 0 1.2rem;
+}
+
+.listicle__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.listicle__text {
+  font-size: 1.7rem;
+  line-height: 1.7;
+}
+
+.listicle__text > :first-child {
+  margin-top: 0;
+}
+
+.listicle__closing {
+  padding-top: 2.4rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.15);
+  text-align: center;
+}
+
+.listicle__hint {
+  padding: 2rem 0;
+  text-align: center;
+  opacity: 0.75;
+}

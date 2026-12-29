@@ -35,9 +35,14 @@ stops without changing anything if the two Dawn files are missing. It reads the 
 `SHOPIFY_STOREFRONT_TOKEN` (or a file named by `SHOPIFY_STOREFRONT_TOKEN_FILE`) and falls back to stub products
 without one; Node 20 or newer is needed for the tests and the preview (Playwright 1.64), Node 20.19 or newer for `npm run css` (Sass), Node 22.19 or newer for `perf/audit.mjs` (Lighthouse), Python 3 only for the seed script and `perf/read_report.py`.
 Its buttons and product links are inert, its product images are hot-linked from the dev store's CDN, its countdown
-ends at the fixed instant 2026-11-28T04:59:00Z (after which it shows the ended state), and the theme's text colour is
+ends at the fixed instant 2027-06-30T03:59:00Z (after which it shows the ended state), and the theme's text colour is
 set to the source design's navy to show that a colour setting carries through. It is deployed to Cloudflare Pages
 as the project `sale-sections-preview`.
+
+**Three page types on the same static copy.** `tests/render/build_funnel_preview.cjs` renders the single product
+landing page, the advertorial and the listicle from their section files into `preview/landing.html`,
+`preview/advertorial.html` and `preview/listicle.html`, for a sugar free gum sold in 1, 2 and 4 tins, with pictures the
+script draws as SVG. The pack picker and the sticky bar work there; the cart buttons are switched off.
 
 ![Laptop width](../preview/laptop-1280.png)
 ![Phone width](../preview/phone-390.png)

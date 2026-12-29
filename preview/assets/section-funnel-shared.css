@@ -1,0 +1,40 @@
+/*
+  The add to cart button the funnel sections share (snippets/funnel-add-to-cart.liquid). Colours come from the theme's
+  colour scheme and its .button, so nothing here is a hex value.
+*/
+
+.funnel-add {
+  display: block;
+}
+
+.funnel-add__form {
+  margin: 0;
+}
+
+.funnel-add__button {
+  width: 100%;
+  min-width: 14rem;
+}
+
+.funnel-add__button[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.funnel-add__button[disabled] {
+  cursor: not-allowed;
+}
+
+.funnel-add__message {
+  margin: 0.8rem 0 0;
+  font-size: 1.4rem;
+}
+
+.funnel-add__message[hidden] {
+  display: none;
+}
+
+/* The error is told in words and a bold weight, so it never rests on colour alone. */
+.funnel-add__message[data-state='error'] {
+  font-weight: 700;
+}

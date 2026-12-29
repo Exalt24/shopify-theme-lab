@@ -77,7 +77,8 @@ html{font-size:62.5%}body{margin:0;font-size:1.5rem;letter-spacing:.06rem;line-h
     bundle = bundleProduct([board, wax], 67995);
     source = `stub products (${e.message})`;
   }
-  const collection = collectionWith(new ShopTime('2026-11-28T04:59:00Z', -300));
+  // Far enough ahead that a visitor to the static copy sees the countdown running, not the ended state.
+  const collection = collectionWith(new ShopTime('2027-06-30T03:59:00Z', -240));
   const settings = {
     hero: { color_scheme: 'inverse', eyebrow: 'Winter sale', heading: 'Ride more. Pay less.', heading_tag: 'h1',
       subheading: '<p>10% off selected boards, applied at checkout until the timer ends.</p>', sale_collection: collection,
@@ -105,7 +106,7 @@ html{font-size:62.5%}body{margin:0;font-size:1.5rem;letter-spacing:.06rem;line-h
 .preview-note{font:13px/1.4 Helvetica,Arial,sans-serif;padding:10px 16px;background:#fff8e1;color:#4a3b00;border-bottom:1px solid #e6d9a8}
 .preview-note b{font-weight:700}.preview-note a{color:inherit}</style></head>
 <body class="gradient">
-<p class="preview-note"><b>Static preview.</b> ${note} Rendered from the real Liquid files with Shopify's objects stubbed (${source}). The real store is password-protected, so buttons do nothing here. Text colour set to the source's navy; prices are the dev store's. See also: <a href="source">the original page Claude wrote</a>, <a href="sold-out">the sold-out state</a>, <a href="./">the rebuilt page</a>.</p>
+<p class="preview-note"><b>Static preview.</b> ${note} Rendered from the real Liquid files with Shopify's objects stubbed (${source}). The real store is password-protected, so buttons do nothing here. Text colour set to the source's navy; prices are the dev store's. See also: <a href="source">the original page Claude wrote</a>, <a href="sold-out">the sold-out state</a>, <a href="./">the rebuilt page</a>, <a href="landing">product landing page</a>, <a href="advertorial">advertorial</a>, <a href="listicle">listicle</a>.</p>
 <script>document.addEventListener('submit',function(e){e.preventDefault()});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a){var h=a.getAttribute('href');if(h==='#'||h.indexOf('/products')===0||h.indexOf('/collections')===0){e.preventDefault()}}})</script>
 <main>
 ${body}
