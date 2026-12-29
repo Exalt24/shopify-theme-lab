@@ -79,6 +79,10 @@ One test order (a declined card, then an approved one, flat shipping, the test g
 
 `scripts/set_shipping.py` sets a flat rate and a free shipping rate over a subtotal threshold on the development store with `deliveryProfileUpdate`, reads them back and changes nothing on a second run: [docs/shipping-rates.md](docs/shipping-rates.md).
 
+## New: an email campaign in Shopify Messaging (December 2026)
+
+A sale email built in Shopify Messaging on the development store from the Upcoming sale template, with its subject, preview text and the email subscribers segment, saved as a draft.
+
 ## What is in here
 
 | Piece | What it does | Reference |
