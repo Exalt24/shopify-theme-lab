@@ -22,7 +22,7 @@ A store that sells one product with video ads needs one page per product, quickl
 
 **One add element, twice.** The main button and the sticky bar are both `<bundle-add-to-cart>` (see [bundle-cart-api.md](bundle-cart-api.md)): one `POST /cart/add.js` with the line property `_funnel: landing`, then the header count and the cart drawer redrawn with the Section Rendering API.
 
-**The sticky bar** is printed hidden and an IntersectionObserver shows it while the main buy box is out of view and hides it again when it comes back. There is no scroll listener. Without JavaScript it stays hidden and the main button is all there is. The setting `show_sticky` turns it off.
+**The sticky bar** is printed hidden and an IntersectionObserver shows it while the main add to cart button is off screen and hides it again when the button is in view. There is no scroll listener. Without JavaScript it stays hidden and the main button is all there is. The setting `show_sticky` turns it off.
 
 **Speed.** The picture is the only eager image (`fetchpriority="high"`, widths for 390, 750 and 1100) and the thumbnails are lazy. The section adds one stylesheet (about 6 KB) and one script (about 4 KB with its comments, uncompressed) of its own, plus the shared add element; no font, no icon library, no app. FAQ items are `<details>` elements, so they need no script.
 

@@ -350,6 +350,14 @@ const pick = (page, title) => page.locator('.landing__pack', { hasText: title })
     await ctx.close();
   });
 
+  await check('sticky: on a phone where the add to cart button starts below the fold, the bar is up at once and goes when the button is reached', async () => {
+    const { ctx, page } = await boot(browser, {}, { viewport: { width: 390, height: 500 } });
+    await until(() => stickyShown(page), 'sticky at the top');
+    await page.locator('[data-buy-button]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await until(async () => !(await stickyShown(page)), 'sticky hidden beside the button');
+    await ctx.close();
+  });
+
   await check('sticky: the setting off prints no bar, and the bar shows the product name and the chosen pack with a touch sized button', async () => {
     const { ctx, page } = await boot(browser);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

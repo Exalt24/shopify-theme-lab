@@ -8,8 +8,8 @@
      points both add to cart elements at that variant: their data-items (read again by <bundle-add-to-cart> at every submit) and
      the sticky form's hidden id. The address gets ?variant=<id> through history.replaceState, so a reload or a shared link keeps
      the pack. The radios are real form inputs named id, so with no JavaScript the main form still posts the chosen pack.
-  2. The sticky bar is shown while the main buy box is out of view (an IntersectionObserver, no scroll listener) and hidden while it
-     is in view. Without IntersectionObserver or without JavaScript it stays hidden and the main button is the only one.
+  2. The sticky bar is shown while the main add to cart button is off screen (an IntersectionObserver, no scroll listener) and hidden
+     while it is on screen. Without IntersectionObserver or without JavaScript it stays hidden and the main button is the only one.
 
   A custom element, so the theme editor's section re-render calls connectedCallback on the new node and disconnectedCallback on
   the old one, which removes its listener and its observer.
@@ -30,13 +30,14 @@ if (!customElements.get('landing-product')) {
       // A browser can restore a ticked radio that is not the one the page was printed with (a reload, the Back button).
       const ticked = this.querySelector('[data-pack]:checked');
       if (ticked) this.paint(ticked);
-      const box = this.querySelector('[data-buy-box]');
-      if (this.sticky && box && 'IntersectionObserver' in window) {
+      // The button, not the whole buy box: on a phone the box is taller than what is left of the page, so it never left the screen.
+      const button = this.querySelector('[data-buy-button]');
+      if (this.sticky && button && 'IntersectionObserver' in window) {
         this.observer = new IntersectionObserver((entries) => {
           const entry = entries[entries.length - 1];
           this.sticky.hidden = entry.isIntersecting;
         });
-        this.observer.observe(box);
+        this.observer.observe(button);
       }
     }
 
