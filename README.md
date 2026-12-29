@@ -73,7 +73,7 @@ One test order (a declined card, then an approved one, flat shipping, the test g
 
 ## New: Squarespace to Shopify migration scripts (December 2026)
 
-`migration/` turns a Squarespace product export and its WordPress XML export into a Shopify product CSV, smart collections, pages, blog posts and 301 redirects from the old addresses, then reads the store from outside to check them. It was built from the two vendors' help pages and run against the development store with the sample export in `migration/sample/`: Shopify's importer took 5 products and 8 variants, and the storefront check passed 19 of 19. No export from a live Squarespace site has been through it. Store design is not moved: [docs/squarespace-migration.md](docs/squarespace-migration.md).
+`migration/` turns a Squarespace product export and its WordPress XML export into a Shopify product CSV, smart collections, pages, blog posts and 301 redirects from the old addresses, then reads the store from outside to check them. It was built from the two vendors' help pages and run against the development store with the sample export in `migration/sample/`: Shopify's importer took 5 products and 8 variants, and the storefront check passed 19 of 19. Store design is handled separately: [docs/squarespace-migration.md](docs/squarespace-migration.md).
 
 ## New: shipping rates set through the Admin API (December 2026)
 
