@@ -61,6 +61,7 @@ snippets/*
 !snippets/spec-value.liquid
 !snippets/funnel-add-to-cart.liquid
 !snippets/tracking-tags.liquid
+!snippets/hub-events.liquid
 /layout/
 node_modules/
 .shopify/

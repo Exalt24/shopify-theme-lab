@@ -38,7 +38,7 @@ if (/^\d{5,20}$/.test(META_PIXEL_ID)) {
 analytics.subscribe('checkout_completed', (event) => {
   const checkout = event.data && event.data.checkout;
   if (!checkout || !checkout.totalPrice) return;
-  const orderId = String((checkout.order && checkout.order.id) || checkout.token);
+  const orderId = String((checkout.order && checkout.order.id) || checkout.token).split('/').pop(); // the bare number, as the server send uses
   const currency = checkout.currencyCode || checkout.totalPrice.currencyCode;
   const value = Number(checkout.totalPrice.amount);
   const items = (checkout.lineItems || []).map((line) => ({

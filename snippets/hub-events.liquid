@@ -1,0 +1,42 @@
+{%- comment -%}
+  First party tracking into the analytics hub: page views, product views and add to cart, with the ad click ids the landing link carried.
+  Nothing is stored or sent until the visitor says yes. The sale itself is not reported from here: Shopify's webhook tells the hub from the server.
+  The key is a collector key: it can only add events, so it is safe in a page.
+  Render it with both values, or it renders nothing: {% render 'hub-events', hub_url: 'https://...', hub_key: '...' %}
+{%- endcomment -%}
+{%- if hub_url != blank and hub_key != blank -%}
+  <div id="hub-consent" hidden role="region" aria-label="Analytics consent" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;padding:12px 16px;background:#fff;color:#121212;border:1px solid #121212;border-radius:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.4">
+    <span style="flex:1 1 220px">May we count your visit to see which pages and ads lead to sales?</span>
+    <button type="button" class="button button--secondary" data-hub-consent="denied">No</button>
+    <button type="button" class="button" data-hub-consent="granted">Yes</button>
+  </div>
+  <script type="module">
+    import { init } from "{{ hub_url }}/api/events/sdk.js";
+
+    const KEY = "hub_consent";
+    const saved = localStorage.getItem(KEY);
+    const hub = init({
+      writeKey: {{ hub_key | json }},
+      endpoint: "{{ hub_url }}/api/events",
+      consent: saved === "granted" || saved === "denied" ? saved : "pending",
+    });
+
+    const banner = document.getElementById("hub-consent");
+    if (!saved) banner.hidden = false;
+    banner.addEventListener("click", (event) => {
+      const choice = event.target.closest("[data-hub-consent]")?.dataset.hubConsent;
+      if (!choice) return;
+      localStorage.setItem(KEY, choice);
+      hub.setConsent(choice);
+      banner.hidden = true;
+    });
+
+    hub.track("page_view");
+    {%- if request.page_type == "product" and product %}
+    hub.track("product_view", { product_id: {{ product.id | json }}, product_handle: {{ product.handle | json }} });
+    {%- endif %}
+    document.addEventListener("submit", (event) => {
+      if (event.target.matches('form[action*="/cart/add"]')) hub.track("add_to_cart");
+    }, true);
+  </script>
+{%- endif -%}
