@@ -24,13 +24,23 @@
     });
 
     // the order copies the cart's attributes, which is how a paid order is joined back to this visit; the underscore keeps them off the checkout page
-    const tagCart = (choice) =>
-      fetch("{{ routes.cart_update_url }}.js", {
+    const tagCart = (choice) => {
+      const tags = { _hub_consent: choice, _hub_id: (choice === "granted" && hub.id?.()) || "" };
+      // "Buy it now" skips the cart and drops its attributes, but keeps line item properties, so the product form carries the same tags as properties
+      for (const form of document.querySelectorAll('form[action*="/cart/add"]')) {
+        for (const [name, value] of Object.entries(tags)) {
+          const field = `properties[${name}]`;
+          const input = form.querySelector(`input[name="${field}"]`) || form.appendChild(Object.assign(document.createElement("input"), { type: "hidden", name: field }));
+          input.value = value;
+        }
+      }
+      return fetch("{{ routes.cart_update_url }}.js", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ attributes: { _hub_consent: choice, _hub_id: (choice === "granted" && hub.id?.()) || "" } }),
+        body: JSON.stringify({ attributes: tags }),
         keepalive: true,
       }).catch(() => {});
+    };
     if (saved === "granted" || saved === "denied") tagCart(saved);
 
     const banner = document.getElementById("hub-consent");
