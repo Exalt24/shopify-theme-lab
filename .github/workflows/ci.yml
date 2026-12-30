@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -120,6 +124,10 @@ jobs:
 
       - name: Email tests
         run: npm run test:email
+
+      # The welcome email against the values read from its Figma frame, and the planted faults that check has to catch.
+      - name: Welcome email against its Figma frame
+        run: npm run test:figma
 
       # The Convert snippet installer against a stand-in Admin API server (python is on the runner).
       - name: Convert snippet installer tests

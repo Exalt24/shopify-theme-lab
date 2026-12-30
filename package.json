@@ -30,6 +30,8 @@
     "test:configurator": "node tests/configurator.test.cjs",
     "email": "node email/build.cjs",
     "test:email": "node tests/email.test.cjs",
+    "check:figma": "node email/figma_check.cjs",
+    "test:figma": "node tests/figma_email.test.cjs",
     "check:theme": "node scripts/theme_check_root.cjs",
     "preview": "node tests/render/build_preview.cjs && node tests/render/build_funnel_preview.cjs && node tests/render/shoot.cjs",
     "css": "sass styles/spec-table.scss assets/spec-table.css --style=compressed --no-source-map",

@@ -97,6 +97,11 @@ Run on the development store from an unpublished theme and read back over HTTP (
 Open copies: [monthly email](https://sale-sections-preview.pages.dev/email-monthly) and [welcome email](https://sale-sections-preview.pages.dev/email-welcome).
 
 `email/src/monthly.html` is a table layout with inline styles, an Outlook (VML) button and ghost tables, columns that stack on a phone, dark mode colours, a preheader and alt text. `npm run email` writes one file per platform into `email/dist/` with that platform's own first name fallback, conditional block, address and unsubscribe tags; a new month is a new `email/src/monthly.json`. The HubSpot file is uploaded to a HubSpot developer test account with `hs cms upload`, where it is registered as an email template available for new emails (read back through the templates API). A second email, the welcome one (`email/src/welcome.html`: a dark header band and three numbered steps), goes through the same build and checks. Both emails were opened in Gmail on the web (2026-12-30) and rendered as designed. `email/check.cjs` fails a file that Gmail would clip, has an image without alt or width, a relative link, an unbalanced tag or condition, or no unsubscribe link. `npm run test:email` plants each of those faults and also lays the email out in Chromium at desktop and phone widths, with and without the style block.
+
+The welcome email follows a Figma frame, "Welcome email 600" (600 by 1080), which I made by importing an SVG I wrote into a Figma file. `email/figma_check.cjs` lays the built email out in Chromium and holds it against the values read from that frame through Figma's REST API: the colour, size and position of each box, the typeface, size, weight, colour, spacing and position of each line, and the words themselves. It fails on a mismatch, and `npm run test:figma` plants faults to show that it does. The frame's values are saved in `email/figma/welcome.frame.json`, so CI runs without a token; `node email/figma_check.cjs --pull` reads the frame again and exports it (the free Figma plan allows only a few API file reads). The frame is set in Arimo, which is drawn to Arial's widths, so the email keeps its Arial stack.
+
+<img src="email/figma/welcome.frame.png" width="360" alt="The welcome email frame exported from Figma">
+
 ## New: a product configurator and a discount code that switches itself off (December 2026)
 
 `sections/product-configurator.liquid` is for a product sold in combinations (size, module count, colour) with priced add-ons. The add-ons are the products listed in the product metafield `custom.add_ons`. It finds the variant for the chosen options, keeps the total and the button current, and adds the variant and each ticked add-on in one `/cart/add.js` request, each add-on labelled with what it belongs to. `scripts/seed_configurator_demo.py` creates the sample product (18 variants), its add-ons and a discount code with its start and end already set. `tests/configurator.test.cjs` renders the section and runs its script in Chromium.
@@ -148,6 +153,7 @@ npm run test:ab && npm run test:ab-mutants
 npm run test:ab-analysis && npm run test:ab-analysis-mutants
 npm run test:shipping && npm run test:shipping-mutants
 npm run test:migration && npm run test:migration-mutants
+npm run test:email && npm run test:figma
 npm run check:theme
 ```
 

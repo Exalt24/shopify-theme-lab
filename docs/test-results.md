@@ -42,5 +42,7 @@ The tests need Playwright (`npm install`, then `npx playwright install chromium`
 | `python tests/test_squarespace_migration.py` (`npm run test:migration`): the Squarespace converter, the Admin API push against a stand-in server and the storefront check against a stand-in storefront (2026-12-23) | 19 of 19 |
 | `python tests/test_squarespace_migration.py --mutants` (`npm run test:migration-mutants`): planted defects in the three migration scripts (2026-12-23) | 21 of 21 caught |
 | `python migration/verify_store.py --xml ...`: old addresses, collections, products, pages and the blog post read from the development store, not in CI because it needs the storefront password (2026-12-23, [squarespace-migration.md](squarespace-migration.md)) | 19 of 19 |
+| `node tests/email.test.cjs` (`npm run test:email`): the built emails, their planted faults and their layout in Chromium (2026-12-30) | 24 of 24 |
+| `node tests/figma_email.test.cjs` (`npm run test:figma`): the welcome email against its Figma frame (217 values) and eight planted faults (2026-12-30) | 9 of 9 |
 
 [sale-sections.md](sale-sections.md#how-it-was-checked) covers what each case does, the bug the spec table test found and what the stand-in for Shopify's renderer cannot prove. The `theme check` offense counts for the whole theme are in [verification.md](verification.md).
