@@ -32,6 +32,8 @@ const PLATFORMS = {
     address: '{{ site_settings.company_name }}, {{ site_settings.company_street_address_1 }}, {{ site_settings.company_city }}',
     preferences_url: '{{ subscription_preference_url }}',
     unsubscribe_url: '{{ unsubscribe_link }}',
+    // The annotation is what makes HubSpot's Design Manager list the uploaded file as an email template.
+    header: '<!--\n  templateType: email\n  isAvailableForNewContent: true\n  label: Ridge and Rail monthly email\n-->\n',
   },
 };
 
@@ -59,7 +61,7 @@ function build(source, content) {
   const text = {};
   for (const [k, v] of Object.entries(content)) text[k] = ['base', 'images', 'campaign'].includes(k) ? v : escapeText(v);
   const out = {};
-  for (const [name, tags] of Object.entries(PLATFORMS)) out[name] = render(source, { ...text, ...tags });
+  for (const [name, tags] of Object.entries(PLATFORMS)) out[name] = (tags.header || '') + render(source, { ...text, ...tags });
   out.preview = render(source, { ...text, ...SAMPLE });
   return out;
 }
