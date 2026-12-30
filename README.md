@@ -106,6 +106,10 @@ The welcome email follows a Figma frame, "Welcome email 600" (600 by 1080), whic
 
 `sections/product-configurator.liquid` is for a product sold in combinations (size, module count, colour) with priced add-ons. The add-ons are the products listed in the product metafield `custom.add_ons`. It finds the variant for the chosen options, keeps the total and the button current, and adds the variant and each ticked add-on in one `/cart/add.js` request, each add-on labelled with what it belongs to. `scripts/seed_configurator_demo.py` creates the sample product (18 variants), its add-ons and a discount code with its start and end already set. `tests/configurator.test.cjs` renders the section and runs its script in Chromium.
 
+## New: live chat and product reviews apps on the development store (December 2026)
+
+Shopify Inbox, Judge.me and Loox are installed on the development store, each on its free plan. A storefront chat went from the AI assistant's product answer to my reply from the staff inbox, and both review widgets on the product page show a test review of mine. Settings and pictures are in [docs/store-apps.md](docs/store-apps.md).
+
 ## What is in here
 
 | Piece | What it does | Reference |
