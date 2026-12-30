@@ -51,11 +51,11 @@
   },
   "homepage": "https://github.com/Exalt24/shopify-theme-lab#readme",
   "dependencies": {
-    "lighthouse": "^13.8.0"
+    "lighthouse": "^13.9.1"
   },
   "devDependencies": {
-    "liquidjs": "^10.31.0",
-    "playwright": "^1.66.0",
+    "liquidjs": "^10.31.1",
+    "playwright": "^1.66.1",
     "sass": "^1.109.0"
   }
 }
