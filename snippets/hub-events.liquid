@@ -5,7 +5,9 @@
   Render it with both values, or it renders nothing: {% render 'hub-events', hub_url: 'https://...', hub_key: '...' %}
 {%- endcomment -%}
 {%- if hub_url != blank and hub_key != blank -%}
-  <div id="hub-consent" hidden role="region" aria-label="Analytics consent" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;padding:12px 16px;background:#fff;color:#121212;border:1px solid #121212;border-radius:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.4">
+  {%- comment -%} display lives here, not inline: an inline display would beat the hidden attribute and the banner would never go away. {%- endcomment -%}
+  <style>#hub-consent { display: flex } #hub-consent[hidden] { display: none }</style>
+  <div id="hub-consent" hidden role="region" aria-label="Analytics consent" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:0 auto;padding:12px 16px;background:#fff;color:#121212;border:1px solid #121212;border-radius:8px;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.4">
     <span style="flex:1 1 220px">May we count your visit to see which pages and ads lead to sales?</span>
     <button type="button" class="button button--secondary" data-hub-consent="denied">No</button>
     <button type="button" class="button" data-hub-consent="granted">Yes</button>
@@ -21,6 +23,16 @@
       consent: saved === "granted" || saved === "denied" ? saved : "pending",
     });
 
+    // the order copies the cart's attributes, which is how a paid order is joined back to this visit; the underscore keeps them off the checkout page
+    const tagCart = (choice) =>
+      fetch("{{ routes.cart_update_url }}.js", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attributes: { _hub_consent: choice, _hub_id: (choice === "granted" && hub.id?.()) || "" } }),
+        keepalive: true,
+      }).catch(() => {});
+    if (saved === "granted" || saved === "denied") tagCart(saved);
+
     const banner = document.getElementById("hub-consent");
     if (!saved) banner.hidden = false;
     banner.addEventListener("click", (event) => {
@@ -28,6 +40,7 @@
       if (!choice) return;
       localStorage.setItem(KEY, choice);
       hub.setConsent(choice);
+      tagCart(choice);
       banner.hidden = true;
     });
 
