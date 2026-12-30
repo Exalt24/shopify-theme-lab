@@ -227,9 +227,10 @@ const checkout = { token: 'tok', currencyCode: 'AUD', order: { id: 'gid://shopif
 check('checkout_completed sends one purchase to each, with the order id as the deduplication key', () => {
   const r = pixel(true, checkout);
   assert.strictEqual(r.ga.length, 1);
-  assert.deepStrictEqual([r.ga[0].transaction_id, r.ga[0].value, r.ga[0].currency, r.ga[0].items.length], ['gid://shopify/Order/5', 47, 'AUD', 2]);
+  // the bare order number, not the gid: the server's copy of the same sale uses it, so the two are counted once
+  assert.deepStrictEqual([r.ga[0].transaction_id, r.ga[0].value, r.ga[0].currency, r.ga[0].items.length], ['5', 47, 'AUD', 2]);
   assert.deepStrictEqual(r.ga[0].items[1], { item_id: 'l2', item_name: 'Gift wrap', price: 0, quantity: 1 });
-  assert.strictEqual(r.meta[0][3].eventID, 'purchase.gid://shopify/Order/5');
+  assert.strictEqual(r.meta[0][3].eventID, 'purchase.5');
   assert.strictEqual(r.scripts.length, 2);
 });
 check('the pixel as committed, with no ids set, loads and sends nothing', () => {
