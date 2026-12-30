@@ -25,6 +25,8 @@ assets/*
 !assets/section-faq-metaobjects.css
 !assets/section-subscribe-and-save.css
 !assets/store-events.js
+!assets/product-configurator.js
+!assets/section-product-configurator.css
 /config/
 locales/*
 !locales/en.default.json
@@ -39,6 +41,7 @@ templates/*
 !templates/product.landing.json
 !templates/page.faq.json
 !templates/product.subscribe.json
+!templates/product.configurator.json
 sections/*
 !sections/product-spec-table.liquid
 !sections/main-product.liquid
@@ -52,6 +55,7 @@ sections/*
 !sections/landing-product.liquid
 !sections/faq-metaobjects.liquid
 !sections/subscribe-and-save.liquid
+!sections/product-configurator.liquid
 snippets/*
 !snippets/seo-breadcrumb-jsonld.liquid
 !snippets/spec-value.liquid

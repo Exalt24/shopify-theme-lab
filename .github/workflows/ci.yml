@@ -115,6 +115,9 @@ jobs:
       - name: Store operation tests
         run: npm run test:store-ops
 
+      - name: Configurator tests
+        run: npm run test:configurator
+
       - name: Email tests
         run: npm run test:email
 

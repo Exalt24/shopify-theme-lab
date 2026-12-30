@@ -1,7 +1,7 @@
 {
   "store": "dac-dev-store.myshopify.com",
   "theme": "191664881885",
-  "when": "2026-12-30T00:36:39.009Z",
+  "when": "2026-12-30T00:58:55.450Z",
   "results": [
     {
       "name": "/pages/faq-demo answers 200 with no Liquid error and no missing translation",
@@ -29,6 +29,31 @@
       "detail": "[\"\",\"6703546589\",\"6703481053\"]"
     },
     {
+      "name": "/products/modular-storage-box?view=configurator answers 200 with no Liquid error and no missing translation",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "configurator: the product JSON parses with every variant, its three options and a price",
+      "ok": true,
+      "detail": "\n          {\"title\": \"Modular Storage Box\", \"moneyFormat\": \"${{amount}}\", \"variants\": [{\"id\": 69791116886237, \"options\": [\"Small\",\"1\",\"Charcoal\"], \"cents\": 40000, \"available\": true},\n{\"id\": 69791116919005, \"options\": [\"Small\",\"1\",\"Coffee\"], \"cents\": 40000, \"available\": true},\n{\"id\": 69791116951773, "
+    },
+    {
+      "name": "configurator: one choice is preselected in each of the three option groups",
+      "ok": true,
+      "detail": "[\"0=Small\",\"1=1\",\"2=Charcoal\"]"
+    },
+    {
+      "name": "configurator: both add-ons from the metafield are offered with their prices",
+      "ok": true,
+      "detail": "[[69791111971037,4500],[69791113609437,15000]]"
+    },
+    {
+      "name": "configurator: the store takes the variant and its add-on in one request, the add-on labelled",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
       "name": "/products/the-complete-snowboard answers 200 with no Liquid error and no missing translation",
       "ok": true,
       "detail": "status 200"
@@ -41,7 +66,7 @@
     {
       "name": "tracking: the served script, run on this page's config, pushes view_item with the product price",
       "ok": true,
-      "detail": "[{\"ecommerce\":null},{\"event\":\"view_item\",\"event_id\":\"view_item.1798590999009.6a3xx18t\",\"ecommerce\":{\"currency\":\"USD\",\"items\":[{\"item_id\":\"48398948892893\",\"quantity\":1,\"item_name\":\"The Complete Snowboard\",\"item_variant\":\"Ice\",\"price\":699.95}],\"value\":699.95}}]"
+      "detail": "[{\"ecommerce\":null},{\"event\":\"view_item\",\"event_id\":\"view_item.1798592335450.snenyz7d\",\"ecommerce\":{\"currency\":\"USD\",\"items\":[{\"item_id\":\"48398948892893\",\"quantity\":1,\"item_name\":\"The Complete Snowboard\",\"item_variant\":\"Ice\",\"price\":699.95}],\"value\":699.95}}]"
     }
   ]
 }

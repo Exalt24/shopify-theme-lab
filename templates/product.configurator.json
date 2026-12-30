@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "configurator": {
+      "type": "product-configurator",
+      "settings": {
+        "color_scheme": "background-1"
+      }
+    }
+  },
+  "order": [
+    "configurator"
+  ]
+}

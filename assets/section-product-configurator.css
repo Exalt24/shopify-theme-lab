@@ -1,0 +1,12 @@
+.configurator { padding: 32px 0; }
+.configurator__title { margin: 0 0 16px; }
+.configurator__option, .configurator__addons { border: 0; margin: 0 0 16px; padding: 0; }
+.configurator__choice { display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }
+.configurator__choice input { position: absolute; opacity: 0; }
+.configurator__choice span { display: inline-block; min-width: 44px; line-height: 42px; padding: 0 16px; text-align: center; border: 1px solid rgba(var(--color-foreground, 18, 18, 18), 0.25); border-radius: 22px; }
+.configurator__choice input:checked + span { background: rgb(var(--color-foreground, 18, 18, 18)); color: rgb(var(--color-background, 255, 255, 255)); }
+.configurator__choice input:focus-visible + span { outline: 2px solid rgb(var(--color-foreground, 18, 18, 18)); outline-offset: 2px; }
+.configurator__addon { display: flex; align-items: center; gap: 10px; min-height: 44px; max-width: 520px; }
+.configurator__price { margin-left: auto; }
+.configurator__total { display: flex; gap: 12px; align-items: baseline; font-size: 1.2em; }
+.configurator__button { min-height: 48px; }

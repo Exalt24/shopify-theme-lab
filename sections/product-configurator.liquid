@@ -1,0 +1,91 @@
+{%- comment -%}
+  Product configurator for a product with several options (size, module count, colour) and priced add-ons.
+  The add-ons are the products listed in the product metafield custom.add_ons (list.product_reference); each ticked one is
+  added as its own cart line carrying the property "For", so the warehouse sees what it belongs to.
+  assets/product-configurator.js finds the variant for the chosen options, keeps the total and the button current, and adds
+  everything in one /cart/add.js request.
+{%- endcomment -%}
+{{ 'section-product-configurator.css' | asset_url | stylesheet_tag }}
+
+{%- if product != blank -%}
+  {%- assign current = product.selected_or_first_available_variant -%}
+  <div class="configurator color-{{ section.settings.color_scheme }} gradient">
+    <div class="page-width">
+      <product-configurator data-cart-add-url="{{ routes.cart_add_url }}" data-cart-url="{{ routes.cart_url }}">
+        <h2 class="configurator__title">{{ product.title | escape }}</h2>
+        {%- for option in product.options_with_values -%}
+          {%- assign option_index = forloop.index0 -%}
+          <fieldset class="configurator__option" data-option="{{ option_index }}">
+            <legend>{{ option.name | escape }}</legend>
+            {%- for value in option.values -%}
+              <label class="configurator__choice">
+                <input type="radio" name="option-{{ option_index }}" value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}>
+                <span>{{ value | escape }}</span>
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endfor -%}
+
+        {%- assign add_ons = product.metafields.custom.add_ons.value -%}
+        {%- if add_ons != blank -%}
+          <fieldset class="configurator__addons">
+            <legend>{{ section.settings.addons_heading | escape }}</legend>
+            {%- for item in add_ons -%}
+              {%- assign add = item.selected_or_first_available_variant -%}
+              {%- if add.available -%}
+                <label class="configurator__addon">
+                  <input type="checkbox" value="{{ add.id }}" data-cents="{{ add.price }}">
+                  <span>{{ item.title | escape }}</span>
+                  <span class="configurator__price">+ {{ add.price | money }}</span>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          </fieldset>
+        {%- endif -%}
+
+        <p class="configurator__total">
+          <span>{{ section.settings.total_label | escape }}</span>
+          <strong data-total>{{ current.price | money }}</strong>
+        </p>
+        <button type="button" class="button button--primary configurator__button" data-add{% unless current.available %} disabled{% endunless %}
+          data-label="{{ section.settings.button_label | escape }}" data-unavailable="{{ section.settings.unavailable_label | escape }}">
+          {%- if current.available -%}{{ section.settings.button_label | escape }}{%- else -%}{{ section.settings.unavailable_label | escape }}{%- endif -%}
+        </button>
+        <p class="configurator__status" data-status role="status"></p>
+
+        <script type="application/json" data-configurator>
+          {"title": {{ product.title | json }}, "moneyFormat": {{ shop.money_format | json }}, "variants": [
+            {%- for variant in product.variants -%}
+              {"id": {{ variant.id }}, "options": {{ variant.options | json }}, "cents": {{ variant.price }}, "available": {{ variant.available }}}{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]}
+        </script>
+      </product-configurator>
+    </div>
+  </div>
+  <script src="{{ 'product-configurator.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product configurator",
+  "settings": [
+    { "type": "text", "id": "addons_heading", "label": "Add-ons heading", "default": "Add to your order" },
+    { "type": "text", "id": "total_label", "label": "Total label", "default": "Your total" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "text", "id": "unavailable_label", "label": "Unavailable label", "default": "Not available in this combination" },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        { "value": "background-1", "label": "Background 1" },
+        { "value": "background-2", "label": "Background 2" },
+        { "value": "inverse", "label": "Inverse" }
+      ],
+      "default": "background-1"
+    }
+  ],
+  "presets": [{ "name": "Product configurator" }]
+}
+{% endschema %}

@@ -1,6 +1,6 @@
 // LIFESPAN: permanent
-// Reads the FAQ page, the subscribe template and the tracking config back from the REAL development store on an UNPUBLISHED theme,
-// over plain HTTP (no browser). It changes nothing.
+// Reads the FAQ page, the configurator, the subscribe template and the tracking config back from the REAL development store on an UNPUBLISHED theme,
+// over plain HTTP (no browser). It changes nothing in the store but a throwaway cart.
 //   STORE_PASSWORD=... node tests/live_store_ops_readback.cjs [--out docs/test-runs/store-ops-live-readback.json]
 const fs = require('fs');
 const vm = require('vm');
@@ -67,6 +67,21 @@ function check(name, ok, detail = '') {
   const radios = [...sub.matchAll(/name="selling_plan" value="(\d*)"/g)].map((m) => m[1]);
   check('subscribe: a one time option and at least one selling plan radio from the store', radios.length >= 2 && radios[0] === '' && radios.slice(1).every((v) => v), JSON.stringify(radios));
 
+  const box = await page('/products/modular-storage-box?view=configurator');
+  const conf = /<script type="application\/json" data-configurator>([\s\S]*?)<\/script>/.exec(box);
+  let c = null;
+  try { c = JSON.parse(conf[1]); } catch { /* reported below */ }
+  check('configurator: the product JSON parses with every variant, its three options and a price', c && c.variants.length === 18 && c.variants.every((v) => v.options.length === 3 && v.cents > 0), (conf && conf[1].slice(0, 300)) || 'no JSON');
+  const checked = [...box.matchAll(/name="option-(\d)" value="([^"]*)" checked/g)].map((x) => `${x[1]}=${x[2]}`);
+  check('configurator: one choice is preselected in each of the three option groups', JSON.stringify(checked) === JSON.stringify(['0=Small', '1=1', '2=Charcoal']), JSON.stringify(checked));
+  const addOns = [...box.matchAll(/type="checkbox" value="(\d+)" data-cents="(\d+)"/g)].map((x) => [Number(x[1]), Number(x[2])]);
+  check('configurator: both add-ons from the metafield are offered with their prices', JSON.stringify(addOns.map((a) => a[1])) === JSON.stringify([4500, 15000]), JSON.stringify(addOns));
+  const added = await fetch(`${origin}/cart/add.js`, {
+    method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', cookie: cookie() },
+    body: JSON.stringify({ items: [{ id: c.variants[0].id, quantity: 1 }, { id: addOns[0][0], quantity: 1, properties: { For: 'Modular Storage Box (Small, 1, Charcoal)' } }] }),
+  });
+  const cart = added.status === 200 ? await added.json() : null;
+  check('configurator: the store takes the variant and its add-on in one request, the add-on labelled', cart && cart.items.length === 2 && cart.items.some((i) => i.properties && i.properties.For), `status ${added.status}`);
   const prod = await page('/products/the-complete-snowboard');
   const m = /<script type="application\/json" id="store-events-config">([\s\S]*?)<\/script>/.exec(prod);
   let cfg = null;
