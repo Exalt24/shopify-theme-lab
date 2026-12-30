@@ -1,6 +1,6 @@
-// Builds the monthly email from one source (src/monthly.html plus src/monthly.json) into a file per email platform, each with
+// Builds each email from one source (src/<name>.html plus src/<name>.json) into a file per email platform, each with
 // that platform's own merge tags, fallback name, conditional block, address and unsubscribe links, and a preview with sample values.
-//   node email/build.cjs            writes email/dist/monthly.<platform>.html and preview/email-monthly.html
+//   node email/build.cjs            writes email/dist/<name>.<platform>.html and preview/email-<name>.html
 // A new month is a new src/monthly.json; the layout does not change.
 const fs = require('fs');
 const path = require('path');
@@ -66,15 +66,22 @@ function build(source, content) {
   return out;
 }
 
-function main() {
-  const source = fs.readFileSync(path.join(__dirname, 'src', 'monthly.html'), 'utf8').replace(/\r\n/g, '\n');
-  const content = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'monthly.json'), 'utf8'));
-  const out = build(source, content);
-  fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
-  for (const name of Object.keys(PLATFORMS)) fs.writeFileSync(path.join(__dirname, 'dist', `monthly.${name}.html`), out[name]);
-  fs.writeFileSync(path.join(__dirname, '..', 'preview', 'email-monthly.html'), out.preview);
-  console.log(`built ${Object.keys(PLATFORMS).join(', ')} and preview/email-monthly.html`);
-}
+const EMAILS = ['monthly', 'welcome'];
 
-module.exports = { build, PLATFORMS };
+function main() {
+  fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
+  for (const email of EMAILS) {
+    const source = fs.readFileSync(path.join(__dirname, 'src', `${email}.html`), 'utf8').replace(/\r\n/g, '\n');
+    const content = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', `${email}.json`), 'utf8'));
+    const out = build(source, content);
+    for (const name of Object.keys(PLATFORMS)) {
+      // HubSpot lists templates by their label, so each email needs its own.
+      const file = name === 'hubspot' && email !== 'monthly' ? out[name].replace('monthly email', `${email} email`) : out[name];
+      fs.writeFileSync(path.join(__dirname, 'dist', `${email}.${name}.html`), file);
+    }
+    fs.writeFileSync(path.join(__dirname, '..', 'preview', `email-${email}.html`), out.preview);
+  }
+  console.log(`built ${EMAILS.join(' and ')} for ${Object.keys(PLATFORMS).join(', ')}, with previews`);
+}
+module.exports = { build, PLATFORMS, EMAILS };
 if (require.main === module) main();

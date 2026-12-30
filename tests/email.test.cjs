@@ -36,6 +36,16 @@ async function check(name, fn) {
     for (const name of Object.keys(PLATFORMS)) assert.strictEqual(read(`email/dist/monthly.${name}.html`), out[name], name);
     assert.strictEqual(read('preview/email-monthly.html'), out.preview, 'preview');
   });
+  await check('the welcome email passes every check, and its committed files are what the source builds', () => {
+    const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
+    const built = build(read('email/src/welcome.html'), JSON.parse(read('email/src/welcome.json')));
+    for (const name of Object.keys(PLATFORMS)) {
+      assert.deepStrictEqual(problems(built[name]), [], name);
+      const expected = name === 'hubspot' ? built[name].replace('monthly email', 'welcome email') : built[name];
+      assert.strictEqual(read(`email/dist/welcome.${name}.html`), expected, name);
+    }
+    assert.strictEqual(read('preview/email-welcome.html'), built.preview, 'preview');
+  });
   await check('each platform gets its own tags and none of another platform', () => {
     assert.ok(out.klaviyo.includes("{{ first_name|default:'there' }}") && out.klaviyo.includes('{% unsubscribe_link %}') && !out.klaviyo.includes('*|'));
     assert.ok(out.mailchimp.includes('*|UNSUB|*') && out.mailchimp.includes('*|IF:FNAME|*') && !/\{%|\{\{/.test(out.mailchimp));
