@@ -1,0 +1,5 @@
+.faq-mo { padding: 36px 0; }
+.faq-mo__heading { margin: 0 0 16px; text-align: center; }
+.faq-mo__item { max-width: 720px; margin: 0 auto; border-bottom: 1px solid rgba(var(--color-foreground, 18, 18, 18), 0.15); }
+.faq-mo__question { cursor: pointer; padding: 14px 0; font-weight: 600; min-height: 44px; }
+.faq-mo__answer { padding: 0 0 16px; }

@@ -111,6 +111,13 @@ jobs:
       - name: A/B harness mutants
         run: npm run test:ab-mutants
 
+      # The FAQ (metaobjects) and subscribe sections, the store events script and the checkout pixel; then the monthly email.
+      - name: Store operation tests
+        run: npm run test:store-ops
+
+      - name: Email tests
+        run: npm run test:email
+
       # The Convert snippet installer against a stand-in Admin API server (python is on the runner).
       - name: Convert snippet installer tests
         run: npm run test:convert

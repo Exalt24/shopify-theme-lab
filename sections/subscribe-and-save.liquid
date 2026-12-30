@@ -1,0 +1,74 @@
+{%- comment -%}
+  Subscribe and save from Shopify selling plans, the storefront data that subscription apps (Recharge and the like) write.
+  It shows the one time price beside each plan's price for the selected variant and posts selling_plan with the add to cart form.
+  Nothing renders for a product with no selling plan.
+{%- endcomment -%}
+{{ 'section-subscribe-and-save.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign allocations = variant.selling_plan_allocations
+-%}
+
+{%- if product != blank and allocations.size > 0 -%}
+  <div class="subscribe color-{{ section.settings.color_scheme }} gradient">
+    <div class="page-width">
+      <p class="subscribe__product">{{ product.title | escape }}</p>
+      <h2 class="subscribe__heading">{{ section.settings.heading | escape }}</h2>
+      {%- form 'product', product, id: 'SubscribeForm', class: 'subscribe__form' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <fieldset class="subscribe__options">
+          <legend class="visually-hidden">{{ section.settings.heading | escape }}</legend>
+          {%- assign first_checked = false -%}
+          {%- unless product.requires_selling_plan -%}
+            {%- assign first_checked = true -%}
+            <label class="subscribe__option">
+              <input type="radio" name="selling_plan" value="" checked>
+              <span>{{ section.settings.one_time_label | escape }}</span>
+              <span class="subscribe__price">{{ variant.price | money }}</span>
+            </label>
+          {%- endunless -%}
+          {%- for allocation in allocations -%}
+            <label class="subscribe__option">
+              <input type="radio" name="selling_plan" value="{{ allocation.selling_plan.id }}"{% unless first_checked %} checked{% assign first_checked = true %}{% endunless %}>
+              <span>{{ allocation.selling_plan.name | escape }}</span>
+              <span class="subscribe__price">
+                {{ allocation.price | money }}
+                {%- if allocation.compare_at_price > allocation.price -%}
+                  <s class="subscribe__was">{{ allocation.compare_at_price | money }}</s>
+                {%- endif -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        </fieldset>
+        <button type="submit" name="add" class="subscribe__button button button--primary"{% unless variant.available %} disabled{% endunless %}>
+          {%- if variant.available -%}{{ section.settings.button_label | escape }}{%- else -%}{{ section.settings.sold_out_label | escape }}{%- endif -%}
+        </button>
+      {%- endform -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Subscribe and save",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "How would you like it?" },
+    { "type": "text", "id": "one_time_label", "label": "One time label", "default": "One time purchase" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label", "default": "Sold out" },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        { "value": "background-1", "label": "Background 1" },
+        { "value": "background-2", "label": "Background 2" },
+        { "value": "inverse", "label": "Inverse" }
+      ],
+      "default": "background-1"
+    }
+  ],
+  "presets": [{ "name": "Subscribe and save" }]
+}
+{% endschema %}

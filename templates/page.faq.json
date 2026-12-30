@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "faq": {
+      "type": "faq-metaobjects",
+      "settings": {
+        "heading": "Common questions",
+        "color_scheme": "background-1"
+      }
+    }
+  },
+  "order": [
+    "faq"
+  ]
+}

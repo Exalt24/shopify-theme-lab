@@ -1,0 +1,27 @@
+{% comment %} theme-check-disable OrphanedSnippet {% endcomment %}
+{%- comment -%}
+  Store events for Google Tag Manager and the Meta Pixel. Render once, just before </head> or at the end of <body>:
+    {% render 'tracking-tags', gtm_id: shop.metafields.tracking.gtm_id.value, meta_pixel_id: shop.metafields.tracking.meta_pixel_id.value, product: product %}
+  The IDs live in shop metafields, so changing a container is not a code change. assets/store-events.js checks each ID's shape
+  and loads nothing for a blank or malformed one; view_item and add_to_cart still reach window.dataLayer.
+{%- endcomment -%}
+<script type="application/json" id="store-events-config">
+{
+  "gtmId": {{ gtm_id | default: '' | json }},
+  "metaPixelId": {{ meta_pixel_id | default: '' | append: '' | json }},
+  "currency": {{ cart.currency.iso_code | json }},
+  "product": {%- if product -%}
+    {
+      "id": {{ product.id | json }},
+      "title": {{ product.title | json }},
+      "selectedVariantId": {{ product.selected_or_first_available_variant.id | json }},
+      "variants": [
+        {%- for variant in product.variants -%}
+          {"id": {{ variant.id | json }}, "title": {{ variant.title | json }}, "cents": {{ variant.price | json }}}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  {%- else -%} null {%- endif %}
+}
+</script>
+<script src="{{ 'store-events.js' | asset_url }}" defer></script>

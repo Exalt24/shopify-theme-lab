@@ -83,6 +83,20 @@ One test order (a declined card, then an approved one, flat shipping, the test g
 
 A sale email built in Shopify Messaging on the development store from the Upcoming sale template, with its subject, preview text and the email subscribers segment, saved as a draft.
 
+## New: FAQ from metaobjects, subscribe and save, store events (December 2026)
+
+Run on the development store from an unpublished theme and read back over HTTP (`tests/live_store_ops_readback.cjs`, results in `docs/test-runs/store-ops-live-readback.json`).
+
+- `sections/faq-metaobjects.liquid` reads a `faq_item` metaobject (question, answer, position) and writes the FAQPage structured data from the same entries, so the store team edits questions in the admin. `scripts/seed_faq_metaobjects.py` creates the definition with storefront access and upserts the entries through the Admin GraphQL API, and refuses any shop but the development store.
+- `sections/subscribe-and-save.liquid` shows the one time price beside each selling plan's price for the selected variant and posts `selling_plan` with the add to cart form. Selling plans are the storefront data subscription apps write; it was run against the sample product that has them.
+- `snippets/tracking-tags.liquid` with `assets/store-events.js` sends `view_item` and `add_to_cart` to `dataLayer` for Google Tag Manager and `ViewContent` and `AddToCart` to the Meta Pixel, with one event id on both. The container and pixel ids come from shop metafields, and a blank or malformed id loads nothing. One `{% render %}` line in the layout turns it on (the comment at the top of the snippet).
+- `pixels/checkout-completed.js` is a Shopify custom pixel for the purchase event on checkout, to be pasted under Settings > Customer events with the two ids filled in. It is tested in a sandbox with a sample checkout.
+
+## New: a monthly email built once for Klaviyo, Mailchimp and HubSpot (December 2026)
+
+[Open copy of the email](https://sale-sections-preview.pages.dev/email-monthly).
+
+`email/src/monthly.html` is a table layout with inline styles, an Outlook (VML) button and ghost tables, columns that stack on a phone, dark mode colours, a preheader and alt text. `npm run email` writes one file per platform into `email/dist/` with that platform's own first name fallback, conditional block, address and unsubscribe tags; a new month is a new `email/src/monthly.json`. `email/check.cjs` fails a file that Gmail would clip, has an image without alt or width, a relative link, an unbalanced tag or condition, or no unsubscribe link. `npm run test:email` plants each of those faults and also lays the email out in Chromium at desktop and phone widths, with and without the style block.
 ## What is in here
 
 | Piece | What it does | Reference |

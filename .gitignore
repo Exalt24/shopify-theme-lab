@@ -22,6 +22,9 @@ assets/*
 !assets/section-funnel-upsell.css
 !assets/landing-product.js
 !assets/section-landing-product.css
+!assets/section-faq-metaobjects.css
+!assets/section-subscribe-and-save.css
+!assets/store-events.js
 /config/
 locales/*
 !locales/en.default.json
@@ -34,6 +37,8 @@ templates/*
 !templates/page.quiz.json
 !templates/product.upsell.json
 !templates/product.landing.json
+!templates/page.faq.json
+!templates/product.subscribe.json
 sections/*
 !sections/product-spec-table.liquid
 !sections/main-product.liquid
@@ -45,10 +50,13 @@ sections/*
 !sections/funnel-quiz.liquid
 !sections/funnel-upsell.liquid
 !sections/landing-product.liquid
+!sections/faq-metaobjects.liquid
+!sections/subscribe-and-save.liquid
 snippets/*
 !snippets/seo-breadcrumb-jsonld.liquid
 !snippets/spec-value.liquid
 !snippets/funnel-add-to-cart.liquid
+!snippets/tracking-tags.liquid
 /layout/
 node_modules/
 .shopify/

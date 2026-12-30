@@ -1,0 +1,47 @@
+{
+  "store": "dac-dev-store.myshopify.com",
+  "theme": "191664881885",
+  "when": "2026-12-30T00:36:39.009Z",
+  "results": [
+    {
+      "name": "/pages/faq-demo answers 200 with no Liquid error and no missing translation",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "FAQ: the three metaobject entries render in position order",
+      "ok": true,
+      "detail": "[\"waxing\",\"board-size\",\"shipping\"]"
+    },
+    {
+      "name": "FAQ: the FAQPage JSON-LD parses and holds the three questions",
+      "ok": true,
+      "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"What board length should I pick?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Start between your chin and yo"
+    },
+    {
+      "name": "/products/selling-plans-ski-wax?view=subscribe answers 200 with no Liquid error and no missing translation",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "subscribe: a one time option and at least one selling plan radio from the store",
+      "ok": true,
+      "detail": "[\"\",\"6703546589\",\"6703481053\"]"
+    },
+    {
+      "name": "/products/the-complete-snowboard answers 200 with no Liquid error and no missing translation",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "tracking: the config on a product page parses, with the product, its variants and the currency",
+      "ok": true,
+      "detail": "\n{\n  \"gtmId\": \"\",\n  \"metaPixelId\": \"\",\n  \"currency\": \"USD\",\n  \"product\":{\n      \"id\": 9627148845277,\n      \"title\": \"The Complete Snowboard\",\n      \"selectedVariantId\": 48398948892893,\n      \"variants\": [{\"id\": 48398948892893, \"title\": \"Ice\", \"cents\": 69995},\n{\"id\": 48398948925661, \"title\": \"Dawn\", "
+    },
+    {
+      "name": "tracking: the served script, run on this page's config, pushes view_item with the product price",
+      "ok": true,
+      "detail": "[{\"ecommerce\":null},{\"event\":\"view_item\",\"event_id\":\"view_item.1798590999009.6a3xx18t\",\"ecommerce\":{\"currency\":\"USD\",\"items\":[{\"item_id\":\"48398948892893\",\"quantity\":1,\"item_name\":\"The Complete Snowboard\",\"item_variant\":\"Ice\",\"price\":699.95}],\"value\":699.95}}]"
+    }
+  ]
+}

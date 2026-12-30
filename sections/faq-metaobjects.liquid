@@ -1,0 +1,85 @@
+{%- comment -%}
+  FAQ read from metaobjects, so the store team adds or edits a question in the admin without a theme change.
+  Type faq_item, created by scripts/seed_faq_metaobjects.py: question (single line), answer (multi line), position (integer).
+  Entries with no question or no answer are skipped. Positions 1 to 50 come first, in order; anything without one follows.
+{%- endcomment -%}
+{{ 'section-faq-metaobjects.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign entries = shop.metaobjects.faq_item.values
+  assign count = 0
+-%}
+
+{%- capture items -%}
+  {%- for pos in (1..51) -%}
+    {%- for entry in entries -%}
+      {%- liquid
+        assign question = entry.question.value | strip
+        assign answer = entry.answer.value | strip
+        assign position = entry.position.value
+        assign here = false
+        if pos <= 50 and position == pos
+          assign here = true
+        endif
+        if pos == 51
+          if position == blank or position < 1 or position > 50
+            assign here = true
+          endif
+        endif
+      -%}
+      {%- if here and question != blank and answer != blank -%}
+        {%- assign count = count | plus: 1 -%}
+        <details class="faq-mo__item" {{ entry.system.handle | prepend: 'data-handle="' | append: '"' }}>
+          <summary class="faq-mo__question">{{ question | escape }}</summary>
+          <div class="faq-mo__answer">{{ answer | escape | newline_to_br }}</div>
+        </details>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if count > 0 -%}
+  <div class="faq-mo color-{{ section.settings.color_scheme }} gradient">
+    <div class="page-width">
+      <h2 class="faq-mo__heading">{{ section.settings.heading | escape }}</h2>
+      {{ items }}
+    </div>
+  </div>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+  {%- assign written = 0 -%}
+  {%- for entry in entries -%}
+    {%- liquid
+      assign question = entry.question.value | strip
+      assign answer = entry.answer.value | strip
+    -%}
+    {%- if question != blank and answer != blank -%}
+      {%- if written > 0 -%},{%- endif -%}
+      {"@type":"Question","name":{{ question | json }},"acceptedAnswer":{"@type":"Answer","text":{{ answer | json }}}}
+      {%- assign written = written | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  ]}
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ from metaobjects",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Common questions" },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        { "value": "background-1", "label": "Background 1" },
+        { "value": "background-2", "label": "Background 2" },
+        { "value": "inverse", "label": "Inverse" }
+      ],
+      "default": "background-1"
+    }
+  ],
+  "presets": [{ "name": "FAQ from metaobjects" }]
+}
+{% endschema %}

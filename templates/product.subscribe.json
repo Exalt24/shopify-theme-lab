@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "subscribe": {
+      "type": "subscribe-and-save",
+      "settings": {
+        "color_scheme": "background-1"
+      }
+    }
+  },
+  "order": [
+    "subscribe"
+  ]
+}
